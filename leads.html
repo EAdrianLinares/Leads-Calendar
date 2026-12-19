@@ -1,0 +1,2043 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<script>
+  // Tema: oscuro por defecto; se recuerda la elección en este navegador
+  (function(){var t='dark';try{t=localStorage.getItem('leadsTheme')||'dark'}catch(e){}
+   document.documentElement.setAttribute('data-theme',t)})();
+</script>
+<style>
+  /* Tema claro */
+  :root{
+    color-scheme:light;
+    --bg:#f6f7f9; --card:#fff; --card2:#eef0f3; --th:#fafafa; --input:#fff;
+    --ink:#1d2330; --muted:#6b7280; --line:#e5e7eb;
+    --accent:#2563eb; --accent-ink:#fff; --accent-soft:#eef2ff;
+    --accent2:#7c3aed; --accent2-text:#6d28d9;
+    --on-stage:#fff; --hatch:#bfdbfe; --glow:rgba(37,99,235,.35); --shadow:rgba(0,0,0,.08);
+    --pendiente:#9ca3af; --negociacion:#f59e0b; --compromiso:#2563eb; --ganado:#16a34a; --perdido:#dc2626;
+  }
+  /* Tema oscuro tecnológico (por defecto) */
+  :root[data-theme="dark"]{
+    color-scheme:dark;
+    --bg:#0B1020; --card:#141B2D; --card2:#1B2338; --th:#18203A; --input:#0F1626;
+    --ink:#E5E7EB; --muted:#94A3B8; --line:#26304A;
+    --accent:#22D3EE; --accent-ink:#0B1020; --accent-soft:rgba(34,211,238,.12);
+    --accent2:#8B5CF6; --accent2-text:#A78BFA;
+    --on-stage:#0B1020; --hatch:#164E63; --glow:rgba(34,211,238,.35); --shadow:rgba(34,211,238,.15);
+    --pendiente:#7C8BA1; --negociacion:#F59E0B; --compromiso:#22D3EE; --ganado:#34D399; --perdido:#F87171;
+  }
+  a{color:var(--accent)}
+  .themeBtn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:5px 10px;cursor:pointer;font:inherit;font-size:13px}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px}
+  header{display:flex;align-items:center;gap:16px;padding:12px 20px;background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+  header h1{font-size:16px;margin:0}
+  header .user{margin-left:auto;color:var(--muted);font-size:13px}
+  nav{display:flex;gap:4px}
+  nav button{border:0;background:none;padding:8px 12px;border-radius:6px;cursor:pointer;font:inherit;color:var(--muted)}
+  nav button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+  main{padding:20px;max-width:1300px;margin:0 auto}
+  .bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:14px}
+  .bar .grow{flex:1}
+  button.btn{border:1px solid var(--line);background:var(--card);padding:7px 12px;border-radius:6px;cursor:pointer;font:inherit}
+  button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+  button.primary.violet{background:#7C3AED;border-color:#7C3AED;color:#fff}
+  button:disabled{opacity:.5;cursor:default}
+  select,input,textarea{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--input);color:var(--ink)}
+  table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--th);font-weight:600;color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  tr.islead td{color:var(--muted)}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;color:var(--on-stage);font-weight:600}
+  .small{font-size:12px;color:var(--muted)}
+  .board{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;overflow-x:auto}
+  .col{background:var(--card2);border-radius:8px;padding:8px;min-height:200px}
+  .col h3{margin:4px 4px 10px;font-size:13px;display:flex;justify-content:space-between}
+  .lead{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pendiente);border-radius:6px;padding:10px;margin-bottom:8px;cursor:pointer}
+  .lead:hover{box-shadow:0 1px 8px var(--shadow)}
+  .lead b{display:block;margin-bottom:4px}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px}
+  .kpi .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  .kpi .val{font-size:26px;font-weight:700;margin:6px 0 2px}
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;padding-top:8px;border-top:1px dashed var(--line)}
+  .split div{display:grid;gap:2px}
+  .kpi:has(.split){grid-column:span 2}
+  .split span{white-space:nowrap}
+  .split b{font-size:14px;color:var(--ink)}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px;margin-bottom:16px}
+  .panel h2{font-size:14px;margin:0 0 12px}
+  dialog{border:0;border-radius:10px;padding:0;width:min(560px,95vw);max-height:92vh;box-shadow:0 10px 40px rgba(0,0,0,.35);background:var(--card);color:var(--ink)}
+  dialog form{padding:18px;display:grid;gap:10px}
+  dialog label{display:grid;gap:4px;font-size:12px;color:var(--muted)}
+  .row{display:flex;gap:8px;justify-content:flex-end}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;display:none;z-index:20}
+  .empty{padding:30px;text-align:center;color:var(--muted)}
+  .hidden{display:none}
+  .goalCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+  .gcard{background:var(--card2);border:1px solid var(--line);border-top:3px solid var(--accent2);border-radius:10px;padding:14px;display:grid;gap:8px;align-content:start}
+  .gcard .ghead{display:flex;justify-content:space-between;align-items:center}
+  .gcard .lbl{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.03em}
+  .gcard .gval{font-size:26px;font-weight:700}
+  .gcard .gpcts{display:flex;gap:16px}
+  .gcard .gnums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .gcard .gnums span{display:grid;gap:2px}
+  .gcard .gnums b{font-size:13px;color:var(--ink)}
+  .gcard .gform{display:grid;gap:8px}
+  .gcard .gform input{font-size:18px;padding:10px}
+  .gcard .goal{margin:0}
+  button.btn.small{padding:4px 10px;font-size:12px}
+  .histWrap{overflow-x:auto}
+  .cel{display:flex;align-items:center;gap:6px;margin:4px 0 2px;flex-wrap:wrap}
+  .celNum{font-size:14px;font-weight:700;color:var(--ink);margin-top:6px;font-variant-numeric:tabular-nums}
+  .celCall{flex:1;text-align:center;font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent);text-decoration:none;padding:6px 8px;border-radius:6px;white-space:nowrap}
+  .celTel{font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;padding:3px 6px;white-space:nowrap;border:1px solid var(--line);border-radius:6px;background:var(--card2)}
+  .celWa{flex:1;text-align:center;font-size:12px;font-weight:700;color:#052e16;background:#25d366;text-decoration:none;padding:6px 8px;border-radius:6px;white-space:nowrap}
+  .cel.none{color:var(--muted)}
+  .docbadge{margin-top:6px;font-size:12px;font-weight:600;color:var(--negociacion)}
+  .docok{color:var(--ganado);font-size:12px}
+  .docpend{color:var(--negociacion);font-size:12px;font-weight:600}
+  .hrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:4px 0;border-bottom:1px solid var(--line)}
+  .hrow .hst{margin-left:auto;display:flex;align-items:center;gap:6px}
+  .docDlg{width:min(440px,94vw);height:fit-content!important;max-height:90vh!important;border-radius:12px!important;margin:auto!important}
+  .docDlg form{min-height:0!important;padding:18px!important}
+  .docDlg .row{position:static;padding:4px 0 0}
+  .docOpts{display:grid;gap:8px}
+  .docOpt{display:flex!important;align-items:center;gap:10px;padding:12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--ink)!important;font-size:14px!important}
+  .docOpt input{width:18px;height:18px}
+  .docOpt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+  .chk{display:flex;align-items:center;gap:8px;cursor:pointer}
+  .chk input{width:18px;height:18px;flex:0 0 auto!important}
+  details.hiddenList{margin-top:12px}
+  details.hiddenList summary{cursor:pointer;font-weight:600;color:var(--muted)}
+  table.hlist{border:0;background:none;margin-top:10px}
+  .hideBtn{white-space:nowrap}
+  .gleg{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:6px}
+  .gleg i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+  .gleg i.dash{height:0;border-top:2px dashed var(--accent);border-radius:0;vertical-align:3px}
+  table.hist{border:0;background:none;min-width:720px}
+  table.hist td.n,table.hist th.n{text-align:right}
+  table.hist tr.cur td{background:var(--accent-soft)}
+  .hbar{display:inline-block;width:60px;height:6px;background:var(--card2);border-radius:3px;overflow:hidden;vertical-align:middle;margin-right:6px}
+  .hbar div{height:100%}
+  .goal{margin:14px 0 4px}
+  .goal .top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+  .goal .track{position:relative;height:22px;background:var(--card2);border-radius:5px;overflow:hidden;display:flex}
+  .goal .won{background:var(--ganado)}
+  .goal .com{background:repeating-linear-gradient(45deg,var(--compromiso) 0 6px,var(--hatch) 6px 12px)}
+  .goal .nums{display:flex;gap:18px;flex-wrap:wrap;margin-top:6px}
+  .pct{font-weight:700}
+  .donuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+  .donuts .panel{margin-bottom:16px}
+  .donut{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+  .donut svg{width:190px;height:190px;flex:none}
+  .donut svg circle.seg{transition:stroke-width .15s}
+  .donut svg circle.seg:hover{stroke-width:30}
+  .legend{flex:1;min-width:190px;border-collapse:collapse;border:0;background:none}
+  .legend td{padding:5px 6px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+  .legend td.n{text-align:right}
+  .stageTabs{display:none}
+  .lfoot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}
+  .moveTo{font-size:12px;padding:3px 4px;color:var(--muted);max-width:120px}
+  .ico{display:none}
+  .quick{display:flex;gap:8px}
+  .bigbtn{flex:1;text-align:center;padding:10px;border-radius:8px;text-decoration:none;font-weight:600;color:var(--accent-ink)}
+  .bigbtn.call{background:var(--accent)} .bigbtn.wa{background:#25d366;color:#052e16}
+  dialog .row{position:sticky;bottom:-18px;background:var(--card);padding:10px 0}
+
+  /* ---------- Celular ---------- */
+  @media (max-width:760px){
+    body{font-size:15px;padding-bottom:calc(64px + env(safe-area-inset-bottom))}
+    header{padding:10px 14px}
+    header h1{font-size:15px}
+    header .user{font-size:11px;max-width:45vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--card);border-top:1px solid var(--line);
+        justify-content:space-around;padding:4px 0 calc(4px + env(safe-area-inset-bottom))}
+    nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 14px;flex:1}
+    nav button.on{background:none}
+    .ico{display:block;font-size:20px;line-height:1}
+    main{padding:12px}
+    .bar{gap:6px}
+    .bar input,.bar select{flex:1;min-width:0}
+    .bar label{display:flex;align-items:center;gap:4px;flex:1 1 auto;white-space:nowrap}
+    .bar label select{flex:0 0 auto}
+    #q,#q2{flex:1 1 100%;order:5}
+    #leadMonth{flex:1 1 auto}
+    .bar .grow{display:none}
+    button.btn{padding:10px 12px}
+    #btnCreate{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:9;box-shadow:0 4px 14px var(--glow)}
+    #btnReload,#btnSync,#btnRules{flex:1 1 100%}
+    #rulesPanel .bar label{display:grid;white-space:normal;flex:1 1 100%}
+    #ruleSave{flex:1 1 100%}
+    table.hlist,table.hlist tbody,table.hlist tr{display:block;width:100%}
+    table.hlist tr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:8px 0;border-bottom:1px solid var(--line)}
+    table.hlist td{border:0;padding:0}
+    table.hlist td:nth-child(2){grid-row:2}
+    table.hlist td:nth-child(3){grid-row:1 / span 2;align-self:center}
+    #toast{bottom:calc(80px + env(safe-area-inset-bottom));width:max-content;max-width:90vw}
+
+    /* Reuniones como tarjetas */
+    #meetings table,#meetings tbody,#meetings tr,#meetings td{display:block;width:100%;border:0}
+    #meetings table{background:none}
+    #meetings thead{display:none}
+    #meetings tr{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:10px;padding:10px 12px 10px 44px}
+    #meetings tr.islead{padding-left:12px;opacity:.75}
+    #meetings td{padding:2px 0}
+    #meetings td.ck{position:absolute;left:12px;top:12px;width:auto}
+    #meetings td.ck input{width:22px;height:22px}
+    #meetings td[data-label]::before{content:attr(data-label) ": ";color:var(--muted);font-size:12px}
+    #meetings td.st:empty{display:none}
+    #tab-reuniones{padding-bottom:60px}
+
+    /* Leads: una etapa a la vez */
+    .stageTabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:6px;scrollbar-width:none}
+    .stageTabs::-webkit-scrollbar{display:none}
+    .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;color:var(--ink)}
+    .chip.on{background:var(--c);border-color:var(--c);color:var(--on-stage);font-weight:600}
+    .board{display:block;overflow:visible;min-height:50vh}
+    .col{display:none;background:none;padding:0}
+    .col.on{display:block}
+    .col h3{margin:0 0 8px}
+    .lead{padding:12px;border-radius:10px}
+    .celCall,.celWa{padding:10px 8px;font-size:14px}
+    .moveTo{font-size:14px;padding:8px;max-width:none;color:var(--ink);background:var(--card2)}
+
+    /* Detalle a pantalla completa */
+    dialog{width:100vw;max-width:100vw;height:100%;max-height:100%;margin:0;border-radius:0}
+    dialog form{padding:16px 16px 0;min-height:100%}
+    dialog input,dialog select,dialog textarea{font-size:16px;padding:10px}
+    dialog .row{bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+    .bigbtn{padding:14px;font-size:16px}
+
+    /* Tablero en una columna */
+    .kpis{grid-template-columns:1fr 1fr;gap:8px}
+    .kpi{padding:12px}
+    .kpi .val{font-size:20px}
+    .kpi:has(.split){grid-column:1 / -1;order:-1}
+    .split span{white-space:normal}
+    .donuts{grid-template-columns:1fr}
+    .donut{flex-direction:column}
+    .donut svg{width:170px;height:170px}
+    .legend{width:100%}
+    .goal .nums{gap:4px 14px}
+    .goalCards{grid-template-columns:1fr}
+    .gcard .gval{font-size:22px}
+    table.hist{min-width:0}
+    table.hist thead{display:none}
+    table.hist,table.hist tbody,table.hist tr,table.hist td{display:block;width:100%}
+    table.hist tr{border:1px solid var(--line);border-radius:10px;margin-bottom:8px;padding:8px 10px;background:var(--card2)}
+    table.hist td{border:0;padding:3px 0;display:flex;justify-content:space-between;align-items:center;text-align:right}
+    table.hist td[data-label]::before{content:attr(data-label);color:var(--muted);font-size:12px;text-align:left}
+    table.hist td:first-child{display:block;text-align:left}
+    table.hist td:first-child::before{content:none}
+    .themeBtn{padding:4px 9px;font-size:15px;flex:none}
+    .themeBtn .tl{display:none}
+    header h1{white-space:nowrap}
+    header{gap:10px}
+    .panel{padding:12px}
+  }
+  .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+</style>
+
+<style>
+  .demoBar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;
+    padding:8px 14px;font:600 13px/1.3 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    background:linear-gradient(90deg,#8B5CF6,#22D3EE);color:#0B1020;text-align:center}
+  .demoBar button{font:inherit;border:0;border-radius:999px;padding:4px 12px;cursor:pointer;
+    background:#0B1020;color:#fff}
+  .demoBar button:hover{opacity:.85}
+</style>
+<meta name="description" content="Demo interactiva con datos de ejemplo: convierte reuniones de Google Calendar en leads, sigue cada etapa y mide tus metas.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📅</text></svg>">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Demo · Leads desde Calendar</title>
+</head>
+<body>
+<div class="demoBar" role="note">
+  <span>🧪 Demo con datos de ejemplo. Los comercios son ficticios y tus cambios quedan solo en este navegador.</span>
+  <button type="button" id="demoReset">Restablecer datos</button>
+</div>
+<header>
+  <h1>Leads desde Calendar</h1>
+  <nav>
+    <button data-tab="reuniones" class="on"><span class="ico">📅</span>Reuniones</button>
+    <button data-tab="leads"><span class="ico">📋</span>Leads</button>
+    <button data-tab="tablero"><span class="ico">📊</span>Tablero</button>
+  </nav>
+  <span class="user" id="user">Cargando…</span>
+  <button class="themeBtn" id="themeBtn" type="button" title="Cambiar tema claro / oscuro"></button>
+</header>
+
+<main>
+  <!-- REUNIONES -->
+  <section id="tab-reuniones">
+    <div class="bar">
+      <label class="small">Desde hace <select id="back"><option>7</option><option selected>30</option><option>60</option><option>90</option></select> días</label>
+      <label class="small">hasta <select id="ahead"><option>0</option><option>7</option><option selected>30</option><option>60</option></select> días adelante</label>
+      <input id="q" placeholder="Buscar reunión…">
+      <span class="grow"></span>
+      <button class="btn" id="btnRules" type="button">⚙️ Reuniones internas</button>
+      <button class="btn" id="btnReload">Actualizar reuniones</button>
+      <button class="btn primary" id="btnCreate" disabled>Crear leads (0)</button>
+    </div>
+    <div class="panel hidden" id="rulesPanel">
+      <h2>Reuniones internas</h2>
+      <label class="chk"><input type="checkbox" id="ruleOn"> Ocultar reuniones sin invitados fuera de mi dominio</label>
+      <div class="bar" style="margin-top:8px">
+        <label class="small" style="flex:1">Dominios de tu empresa (separados por coma)
+          <input id="ruleDoms" placeholder="miempresa.com" style="width:100%"></label>
+        <button class="btn primary" id="ruleSave" type="button">Guardar</button>
+      </div>
+      <div class="small" id="ruleNote"></div>
+    </div>
+    <div id="meetings"></div>
+    <details class="panel hiddenList" id="hiddenWrap"><summary id="hiddenSum">Reuniones ocultas (0)</summary><div id="hiddenList"></div></details>
+  </section>
+
+  <!-- LEADS -->
+  <section id="tab-leads" class="hidden">
+    <div class="bar">
+      <label class="small">Mes <select id="leadMonth"></select></label>
+      <input id="q2" placeholder="Buscar lead…">
+      <span class="small" id="leadCount"></span>
+      <label class="chk small"><input type="checkbox" id="onlyPend"> <span id="pendLbl">Solo sin documentar</span></label>
+      <span class="grow"></span>
+      <button class="btn" id="btnSync" title="Vuelve a leer título, fecha e invitados desde Calendar">Sincronizar con Calendar</button>
+    </div>
+    <div class="stageTabs" id="stageTabs"></div>
+    <div class="board" id="board"></div>
+  </section>
+
+  <!-- TABLERO -->
+  <section id="tab-tablero" class="hidden">
+    <div class="bar">
+      <button class="btn" id="prevM">‹</button>
+      <strong id="monthLbl"></strong>
+      <button class="btn" id="nextM">›</button>
+      <span class="grow"></span>
+      <a id="sheetLink" class="small" target="_blank">Ver hoja de datos</a>
+    </div>
+    <div class="panel">
+      <h2>Mis metas del mes <span class="small" id="goalNote"></span></h2>
+      <div class="goalCards" id="goals"></div>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div class="panel"><h2>Ganados y compromisos acumulados en el mes</h2><div id="chart"></div></div>
+    <div class="panel">
+      <h2>Cumplimiento por mes</h2>
+      <div class="bar">
+        <select id="perType" aria-label="Tipo de periodo">
+          <option value="last3">Último trimestre</option>
+          <option value="quarter">Trimestre</option>
+          <option value="semester">Semestre</option>
+          <option value="year">Año</option>
+          <option value="month">Mes</option>
+        </select>
+        <select id="perYear" aria-label="Año" class="hidden"></select>
+        <select id="perSub" aria-label="Periodo" class="hidden"></select>
+        <span class="small" id="perSum"></span>
+      </div>
+      <div id="goalBars"></div>
+    </div>
+    <div class="panel">
+      <h2>Histórico de metas</h2>
+      <div class="histWrap" id="history"></div>
+    </div>
+    <div class="donuts">
+      <div class="panel"><h2>Leads del mes por etapa</h2><div id="bars"></div></div>
+      <div class="panel"><h2>Pipeline total por etapa (todas las fechas)</h2><div id="pipe"></div></div>
+    </div>
+  </section>
+</main>
+
+<dialog id="dlg">
+  <form method="dialog" id="leadForm">
+    <strong id="dTitle"></strong>
+    <span class="small" id="dMeta"></span>
+    <div class="quick" id="dQuick"></div>
+    <div class="small" id="dInfo"></div>
+    <label>Etapa <select id="dEtapa"></select></label>
+    <label>Agendado por <input id="dAgendado"></label>
+    <label>Celular <input id="dCelular" type="tel"></label>
+    <label>Valor del negocio <input id="dValor" type="number" min="0" step="any"></label>
+    <label>Comercio / empresa <input id="dEmpresa"></label>
+    <label>NIT <input id="dNit"></label>
+    <label>Dirección <input id="dDireccion"></label>
+    <label>Ejecutivo POS <input id="dPOS"></label>
+    <label>Contacto <input id="dContacto"></label>
+    <label>Notas de seguimiento <textarea id="dNotas" rows="4"></textarea></label>
+    <details><summary class="small">Datos leídos de la reunión</summary><table id="dDatos" class="small"></table></details>
+    <div id="dHist"></div>
+    <div class="row">
+      <button class="btn" type="button" id="dDelete" style="margin-right:auto;color:var(--perdido)">Quitar lead</button>
+      <button class="btn" value="cancel" formnovalidate>Cancelar</button>
+      <button class="btn primary" type="button" id="dSave">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="docDlg" class="docDlg">
+  <form method="dialog" id="docForm">
+    <strong id="docTitle">¿Documentaste la gestión en la otra app?</strong>
+    <span class="small" id="docSub"></span>
+    <div class="docOpts">
+      <label class="docOpt"><input type="radio" name="docOk" value="si"> ✅ Sí, ya quedó documentada</label>
+      <label class="docOpt"><input type="radio" name="docOk" value="no"> ⏳ Todavía no (queda pendiente)</label>
+    </div>
+    <label class="small" id="docRefWrap">Referencia o número de caso (opcional)
+      <input id="docRef" maxlength="200" placeholder="Ej.: caso 12345"></label>
+    <div class="row">
+      <button class="btn" value="cancel" formnovalidate type="button" id="docCancel">Cancelar</button>
+      <button class="btn primary" type="button" id="docOk" disabled>Confirmar</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+
+<script>
+/* =====================================================================
+ * MODO DEMO: simula Google Apps Script en el navegador.
+ * Ejecuta el mismo Code.gs de la app real sobre una hoja y un calendario
+ * de mentira con datos ficticios. Nada sale del navegador: todo se guarda
+ * en localStorage y se puede restablecer.
+ * ===================================================================== */
+(function () {
+  var STORE = 'leadsDemoState.v1';
+  var DEMO_EMAIL = 'ana.demo@empresa.example';
+  var st = null; // { props, sheets: {nombre: [[...]]}, events: [...] }
+
+  /* ---------------- persistencia ---------------- */
+  function load() {
+    try { var s = JSON.parse(localStorage.getItem(STORE) || 'null'); if (s && s.v === 1) return s; } catch (e) {}
+    return null;
+  }
+  function save() { try { localStorage.setItem(STORE, JSON.stringify(st)); } catch (e) {} }
+
+  /* ---------------- servicios falsos de Apps Script ---------------- */
+  function makeSheet(name) {
+    var sh = {
+      getName: function () { return name; },
+      setName: function (n) { st.sheets[n] = st.sheets[name]; delete st.sheets[name]; name = n; return sh; },
+      _d: function () { return st.sheets[name]; },
+      getLastRow: function () { return sh._d().length; },
+      getLastColumn: function () { return sh._d().reduce(function (m, r) { return Math.max(m, r.length); }, 0); },
+      getMaxRows: function () { return Math.max(1000, sh._d().length); },
+      getRange: function (row, col, nr, nc) {
+        nr = nr || 1; nc = nc || 1;
+        var rg = {
+          setValues: function (vals) {
+            var d = sh._d();
+            for (var i = 0; i < vals.length; i++) {
+              var r = row - 1 + i;
+              while (d.length <= r) d.push([]);
+              for (var j = 0; j < vals[i].length; j++) {
+                while (d[r].length < col - 1 + j) d[r].push('');
+                d[r][col - 1 + j] = vals[i][j];
+              }
+            }
+            return rg;
+          },
+          setNumberFormat: function () { return rg; },
+          setFontWeight: function () { return rg; }
+        };
+        return rg;
+      },
+      getDataRange: function () {
+        return { getValues: function () {
+          var w = sh.getLastColumn();
+          return sh._d().map(function (r) { var c = r.slice(); while (c.length < w) c.push(''); return c; });
+        } };
+      },
+      appendRow: function (r) { sh._d().push(r.slice()); return sh; },
+      deleteRow: function (i) { sh._d().splice(i - 1, 1); return sh; },
+      insertRowsAfter: function () { return sh; },
+      setFrozenRows: function () { return sh; },
+      getParent: function () { return SS; }
+    };
+    return sh;
+  }
+  var SS = {
+    getId: function () { return 'demo-sheet'; },
+    getUrl: function () { return '#'; },
+    getSheets: function () { return Object.keys(st.sheets).map(makeSheet); },
+    getSheetByName: function (n) { return st.sheets[n] ? makeSheet(n) : null; },
+    insertSheet: function (n) { st.sheets[n] = []; return makeSheet(n); }
+  };
+  var SpreadsheetApp = {
+    openById: function (id) { if (id !== 'demo-sheet') throw new Error('no existe'); return SS; },
+    create: function () { st.sheets = { 'Hoja 1': [] }; return SS; }
+  };
+  var PropertiesService = { getUserProperties: function () { return {
+    getProperty: function (k) { return Object.prototype.hasOwnProperty.call(st.props, k) ? st.props[k] : null; },
+    setProperty: function (k, v) { st.props[k] = String(v); },
+    getProperties: function () { return JSON.parse(JSON.stringify(st.props)); }
+  }; } };
+  function makeEvent(e) {
+    return {
+      getId: function () { return e.id; },
+      getTitle: function () { return e.titulo; },
+      getDescription: function () { return e.desc; },
+      getLocation: function () { return e.loc || ''; },
+      getStartTime: function () { return new Date(e.ini); },
+      getEndTime: function () { return new Date(e.fin); },
+      isAllDayEvent: function () { return false; },
+      getCreators: function () { return [e.creador || DEMO_EMAIL]; },
+      getGuestList: function () { return (e.inv || []).map(function (g) { return {
+        getEmail: function () { return g.email; }, getName: function () { return g.nombre || ''; },
+        getGuestStatus: function () { return g.st || 'INVITED'; } }; }); }
+    };
+  }
+  var CalendarApp = { getDefaultCalendar: function () { return {
+    getEvents: function (a, b) {
+      return st.events.filter(function (e) { var t = new Date(e.ini); return t >= a && t < b; }).map(makeEvent);
+    },
+    getEventById: function (id) { var e = st.events.filter(function (x) { return x.id === id; })[0]; return e ? makeEvent(e) : null; }
+  }; } };
+  var Session = {
+    getActiveUser: function () { return { getEmail: function () { return DEMO_EMAIL; } }; },
+    getScriptTimeZone: function () { return 'America/Bogota'; }
+  };
+  var LockService = { getUserLock: function () { return { waitLock: function () {}, releaseLock: function () {} }; } };
+  var Utilities = { getUuid: function () {
+    return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) {
+      var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }); } };
+  var HtmlService = {};
+
+  /* ---------------- Code.gs original ---------------- */
+  var GAS = (function () {
+/**
+ * Leads desde Google Calendar — backend (Google Apps Script)
+ *
+ * La app se publica como Web App con "Ejecutar como: el usuario que accede".
+ * Así Google usa la sesión ya iniciada en Chrome, cada persona solo lee SU
+ * calendario y sus leads se guardan en una hoja de cálculo dentro de SU Drive.
+ * Nadie puede ver datos de otro usuario.
+ */
+
+var STAGES = ['pendiente', 'negociacion', 'compromiso', 'ganado', 'perdido'];
+var SHEET_NAME = 'Leads';
+var HEADERS = [
+  'id', 'owner', 'eventId', 'titulo', 'fechaReunion', 'invitados', 'empresa',
+  'contacto', 'valor', 'etapa', 'fechaEtapa', 'notas', 'creado', 'actualizado',
+  'historial', 'estadoEvento', 'celular', 'agendadoPor', 'correoAgendado', 'fechaFin',
+  'nit', 'direccion', 'ejecutivoPOS', 'registroCRM', 'origen', 'horaDemo', 'notaAgendador',
+  'datosReunion', 'gestionPendiente'
+];
+// Campos que se llenan desde la descripción y que puedes corregir a mano
+var DETAIL_FIELDS = ['empresa', 'contacto', 'celular', 'agendadoPor', 'correoAgendado', 'nit',
+  'direccion', 'ejecutivoPOS', 'registroCRM', 'origen', 'horaDemo', 'notaAgendador'];
+var PROP_SHEET_ID = 'LEADS_SHEET_ID';
+
+/* ------------------------------------------------------------------ */
+/* Web app                                                             */
+/* ------------------------------------------------------------------ */
+
+function doGet() {
+  return HtmlService.createHtmlOutputFromFile('Index')
+    .setTitle('Leads desde Calendar')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+/** Datos de la sesión actual (usuario de Google logueado en el navegador). */
+function getSessionInfo() {
+  var email = currentUser_();
+  return {
+    email: email,
+    stages: STAGES,
+    sheetUrl: getSheet_().getParent().getUrl(),
+    timezone: Session.getScriptTimeZone()
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Calendario                                                          */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Lista las reuniones del calendario principal del usuario.
+ * @param {number} daysBack  días hacia atrás
+ * @param {number} daysAhead días hacia adelante
+ */
+function getMeetings(daysBack, daysAhead) {
+  daysBack = clampInt_(daysBack, 0, 365, 30);
+  daysAhead = clampInt_(daysAhead, 0, 365, 30);
+  var now = new Date();
+  var start = new Date(now.getTime() - daysBack * 86400000);
+  var end = new Date(now.getTime() + daysAhead * 86400000);
+
+  var me = currentUser_();
+  var leadEventIds = {};
+  readLeads_().forEach(function (l) { leadEventIds[l.eventId] = l.id; });
+
+  var cfg = getSettings();
+  var overrides = readOverrides_();
+  var events = CalendarApp.getDefaultCalendar().getEvents(start, end);
+  return events
+    .filter(function (e) { return !e.isAllDayEvent(); })
+    .map(function (e) {
+      var d = eventDetails_(e, me);
+      var id = e.getId(), isLead = !!leadEventIds[id], ov = overrides[id];
+      // Oculta: a mano ("Interna") o por la regla de dominio. Los leads nunca se ocultan.
+      var oculta = null;
+      if (!isLead) {
+        if (ov === 'oculta') oculta = 'manual';
+        else if (ov !== 'mostrar' && isInternal_(d, cfg)) oculta = 'dominio';
+      }
+      return {
+        oculta: oculta,
+        eventId: e.getId(),
+        titulo: d.titulo,
+        inicio: d.fechaReunion,
+        fin: d.fechaFin,
+        invitados: d.invitadosLista,
+        celular: d.celular,
+        agendadoPor: d.agendadoPor,
+        correoAgendado: d.correoAgendado,
+        empresa: d.empresa,
+        contacto: d.contacto,
+        ejecutivoPOS: d.ejecutivoPOS,
+        campos: d.campos,
+        descripcion: d.descripcion.slice(0, 300),
+        leadId: leadEventIds[e.getId()] || null
+      };
+    })
+    .sort(function (a, b) { return a.inicio < b.inicio ? 1 : -1; });
+}
+
+/* ------------------------------------------------------------------ */
+/* Reuniones internas: regla de dominio y lista de ocultas             */
+/* ------------------------------------------------------------------ */
+
+var PUBLIC_DOMAINS = ['gmail.com', 'googlemail.com', 'hotmail.com', 'outlook.com', 'live.com', 'yahoo.com',
+  'yahoo.es', 'icloud.com', 'me.com', 'msn.com', 'aol.com', 'proton.me', 'protonmail.com', 'hotmail.es', 'outlook.es'];
+var PROP_SETTINGS = 'CONFIG';
+var HIDDEN_SHEET = 'Ocultas';
+
+/** Configuración de la regla. Por defecto, el dominio del correo del usuario (si no es público). */
+function getSettings() {
+  var me = currentUser_();
+  var myDomain = me.split('@')[1].toLowerCase();
+  var publico = PUBLIC_DOMAINS.indexOf(myDomain) !== -1;
+  var raw = PropertiesService.getUserProperties().getProperty(PROP_SETTINGS);
+  var cfg = raw ? safeObj_(raw) : { reglaDominio: !publico, dominios: publico ? [] : [myDomain] };
+  return {
+    reglaDominio: !!cfg.reglaDominio,
+    dominios: (cfg.dominios || []).map(function (x) { return String(x).toLowerCase(); }),
+    miDominio: myDomain,
+    dominioPublico: publico
+  };
+}
+
+function saveSettings(cfg) {
+  cfg = cfg || {};
+  var doms = String(Array.isArray(cfg.dominios) ? cfg.dominios.join(',') : (cfg.dominios || ''))
+    .split(/[\s,;]+/).map(function (x) { return x.trim().toLowerCase().replace(/^@/, ''); })
+    .filter(function (x) { return /^[a-z0-9.-]+\.[a-z]{2,}$/.test(x); });
+  var pub = doms.filter(function (x) { return PUBLIC_DOMAINS.indexOf(x) !== -1; });
+  if (pub.length) throw new Error('No uses dominios públicos como ' + pub[0] + ': ocultaría reuniones con clientes.');
+  currentUser_();
+  PropertiesService.getUserProperties().setProperty(PROP_SETTINGS,
+    JSON.stringify({ reglaDominio: !!cfg.reglaDominio && doms.length > 0, dominios: doms }));
+  return getSettings();
+}
+
+/**
+ * Interna = la regla está activa y ningún invitado es de fuera de tus dominios
+ * (también si no tiene invitados). Si la descripción trae datos de cliente
+ * (Comercio, Contacto o Tel), no se considera interna.
+ */
+function isInternal_(d, cfg) {
+  if (!cfg.reglaDominio || !cfg.dominios.length) return false;
+  if (d.empresa || d.contacto || d.celular) return false;
+  return d.invitadosLista.every(function (g) {
+    var dom = String(g.email).toLowerCase().split('@')[1] || '';
+    return cfg.dominios.some(function (x) { return dom === x || dom.slice(-(x.length + 1)) === '.' + x; });
+  });
+}
+
+function hiddenSheet_() {
+  var ss = getSheet_().getParent();
+  var sh = ss.getSheetByName(HIDDEN_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(HIDDEN_SHEET);
+    sh.getRange(1, 1, sh.getMaxRows(), 5).setNumberFormat('@');
+    sh.getRange(1, 1, 1, 5).setValues([['eventId', 'accion', 'titulo', 'fecha', 'actualizado']]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+/** eventId -> 'oculta' (marcada como interna) o 'mostrar' (recuperada aunque la regla la oculte). */
+function readOverrides_() {
+  var out = {};
+  hiddenSheet_().getDataRange().getValues().slice(1).forEach(function (r) {
+    if (r[0]) out[String(r[0])] = String(r[1]);
+  });
+  return out;
+}
+
+function setOverride_(eventId, accion, titulo, fecha) {
+  var sh = hiddenSheet_();
+  var rows = sh.getDataRange().getValues();
+  for (var i = rows.length - 1; i >= 1; i--) if (String(rows[i][0]) === eventId) sh.deleteRow(i + 1);
+  if (accion) sh.appendRow([eventId, accion, String(titulo || '').slice(0, 200), String(fecha || ''), new Date().toISOString()].map(safeCell_));
+}
+
+/** Botón "Interna / ocultar". Oculta también las repeticiones de una reunión recurrente. */
+function hideMeeting(eventId) {
+  eventId = cleanEventId_(eventId);
+  return withLock_(function () {
+    var ev = CalendarApp.getDefaultCalendar().getEventById(String(eventId));
+    if (!ev) throw new Error('Reunión no encontrada');
+    setOverride_(String(eventId), 'oculta', ev.getTitle(), ev.getStartTime().toISOString());
+    return { ok: true };
+  });
+}
+
+/** Recuperar desde el listado de ocultas. */
+function unhideMeeting(eventId) {
+  eventId = cleanEventId_(eventId);
+  return withLock_(function () {
+    var ev = CalendarApp.getDefaultCalendar().getEventById(String(eventId));
+    if (!ev) { setOverride_(String(eventId), null); return { ok: true }; }
+    var d = eventDetails_(ev, currentUser_());
+    // Si la regla de dominio la volvería a ocultar, se guarda como excepción
+    var accion = isInternal_(d, getSettings()) ? 'mostrar' : null;
+    setOverride_(String(eventId), accion, ev.getTitle(), ev.getStartTime().toISOString());
+    return { ok: true };
+  });
+}
+
+/**
+ * "Actualiza las reuniones": vuelve a leer cada lead desde Calendar
+ * (título, fecha e invitados) por si la reunión cambió o se canceló.
+ */
+function syncLeadsWithCalendar() {
+  return withLock_(function () {
+    var sheet = getSheet_();
+    var rows = sheet.getDataRange().getValues();
+    var me = currentUser_();
+    var cal = CalendarApp.getDefaultCalendar();
+    var updated = 0;
+    for (var i = 1; i < rows.length; i++) {
+      var r = rowToObj_(rows[i]);
+      if (r.owner !== me) continue;
+      var ev = null;
+      try { ev = cal.getEventById(r.eventId); } catch (err) { ev = null; }
+      var changed = false;
+      if (!ev) {
+        if (r.estadoEvento !== 'eliminado') { r.estadoEvento = 'eliminado'; changed = true; }
+      } else {
+        var d = eventDetails_(ev, me);
+        var before = JSON.stringify(r);
+        r.titulo = d.titulo; r.fechaReunion = d.fechaReunion; r.fechaFin = d.fechaFin;
+        r.invitados = d.invitados; r.estadoEvento = 'activo';
+        r.datosReunion = JSON.stringify(d.campos);
+        // Los datos del detalle solo se completan si están vacíos,
+        // para no pisar lo que hayas corregido a mano.
+        DETAIL_FIELDS.forEach(function (k) { if (!r[k] && d[k]) r[k] = d[k]; });
+        changed = JSON.stringify(r) !== before;
+      }
+      if (changed) {
+        r.actualizado = new Date().toISOString();
+        sheet.getRange(i + 1, 1, 1, HEADERS.length).setValues([objToRow_(r)]);
+        updated++;
+      }
+    }
+    return { actualizados: updated };
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Leads                                                               */
+/* ------------------------------------------------------------------ */
+
+function getLeads() {
+  return readLeads_().map(publicLead_);
+}
+
+/** Crea leads a partir de los eventIds seleccionados. */
+function createLeadsFromEvents(eventIds) {
+  if (!Array.isArray(eventIds) || !eventIds.length) return { creados: 0 };
+  if (eventIds.length > 200) throw new Error('Selecciona como máximo 200 reuniones a la vez');
+  eventIds = eventIds.map(cleanEventId_);
+  return withLock_(function () {
+    var me = currentUser_();
+    var existing = {};
+    readLeads_().forEach(function (l) { existing[l.eventId] = true; });
+    var cal = CalendarApp.getDefaultCalendar();
+    var now = new Date().toISOString();
+    var newRows = [];
+    eventIds.forEach(function (id) {
+      if (existing[id]) return;
+      var ev = cal.getEventById(id); // solo encuentra eventos del calendario del usuario
+      if (!ev) return;
+      var d = eventDetails_(ev, me);
+      var lead = {
+        id: Utilities.getUuid(), owner: me, eventId: id,
+        titulo: d.titulo, fechaReunion: d.fechaReunion, fechaFin: d.fechaFin,
+        invitados: d.invitados, valor: 0,
+        etapa: 'pendiente', fechaEtapa: now, notas: '',
+        creado: now, actualizado: now,
+        historial: JSON.stringify([{ etapa: 'pendiente', fecha: now }]),
+        estadoEvento: 'activo',
+        datosReunion: JSON.stringify(d.campos)
+      };
+      DETAIL_FIELDS.forEach(function (k) { lead[k] = d[k] || ''; });
+      if (!lead.contacto) {
+        lead.contacto = d.invitadosLista[0] ? (d.invitadosLista[0].nombre || d.invitadosLista[0].email) : '';
+      }
+      newRows.push(objToRow_(lead));
+      existing[id] = true;
+    });
+    if (newRows.length) {
+      var sheet = getSheet_();
+      var needed = sheet.getLastRow() + newRows.length - sheet.getMaxRows();
+      if (needed > 0) sheet.insertRowsAfter(sheet.getMaxRows(), needed); // hereda formato texto
+      sheet.getRange(sheet.getLastRow() + 1, 1, newRows.length, HEADERS.length).setValues(newRows);
+    }
+    return { creados: newRows.length };
+  });
+}
+
+/** Actualiza etapa, valor, empresa, contacto o notas de un lead propio. */
+function updateLead(leadId, changes) {
+  changes = changes || {};
+  return withLock_(function () {
+    var found = findLeadRow_(leadId);
+    var r = found.lead;
+    var now = new Date().toISOString();
+    if (changes.etapa !== undefined) {
+      var etapa = String(changes.etapa);
+      if (STAGES.indexOf(etapa) === -1) throw new Error('Etapa no válida: ' + etapa);
+      if (etapa !== r.etapa) {
+        var hist = safeJson_(r.historial);
+        // Cada cambio de etapa registra si la gestión quedó documentada en la otra app
+        var doc = changes.documentado === true;
+        hist.push({ etapa: etapa, fecha: now, documentado: doc,
+          referencia: doc ? String(changes.referencia || '').slice(0, 200) : '', fechaDoc: doc ? now : '' });
+        r.historial = JSON.stringify(hist);
+        r.gestionPendiente = String(pendingDocs_(hist));
+        r.etapa = etapa;
+        r.fechaEtapa = now;
+      }
+    }
+    if (changes.valor !== undefined) {
+      var v = Number(changes.valor);
+      if (!isFinite(v) || v < 0) throw new Error('Valor no válido');
+      r.valor = v;
+    }
+    DETAIL_FIELDS.concat(['notas']).forEach(function (k) {
+      if (changes[k] !== undefined) r[k] = String(changes[k]).slice(0, 2000);
+    });
+    r.actualizado = now;
+    found.sheet.getRange(found.row, 1, 1, HEADERS.length).setValues([objToRow_(r)]);
+    return publicLead_(r);
+  });
+}
+
+/**
+ * Marca (o desmarca) como documentada en la otra app la gestión de un cambio
+ * de etapa del historial. `index` es la posición en el historial.
+ */
+function setStageDoc(leadId, index, documentado, referencia) {
+  return withLock_(function () {
+    var found = findLeadRow_(leadId);
+    var r = found.lead;
+    var hist = safeJson_(r.historial);
+    index = parseInt(index, 10);
+    if (isNaN(index) || index < 1 || index >= hist.length) throw new Error('Cambio de etapa no válido');
+    var now = new Date().toISOString();
+    hist[index].documentado = documentado === true;
+    hist[index].referencia = documentado === true ? String(referencia || '').slice(0, 200) : '';
+    hist[index].fechaDoc = documentado === true ? now : '';
+    r.historial = JSON.stringify(hist);
+    r.gestionPendiente = String(pendingDocs_(hist));
+    r.actualizado = now;
+    found.sheet.getRange(found.row, 1, 1, HEADERS.length).setValues([objToRow_(r)]);
+    return publicLead_(r);
+  });
+}
+
+/** Cambios de etapa sin documentar (los anteriores a esta función no cuentan). */
+function pendingDocs_(hist) {
+  return hist.filter(function (h, i) { return i > 0 && h.documentado === false; }).length;
+}
+
+function deleteLead(leadId) {
+  return withLock_(function () {
+    var found = findLeadRow_(leadId);
+    found.sheet.deleteRow(found.row);
+    return { ok: true };
+  });
+}
+
+/* ------------------------------------------------------------------ */
+/* Tablero de mando                                                    */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Totales del mes (year, month 1-12) por etapa, según la fecha en que el lead
+ * llegó a su etapa actual. Incluye la proyección = ganado + compromiso.
+ */
+function getDashboard(year, month) {
+  var now = new Date();
+  year = clampInt_(year, 2000, 2100, now.getFullYear());
+  month = clampInt_(month, 1, 12, now.getMonth() + 1);
+  var from = new Date(year, month - 1, 1);
+  var to = new Date(year, month, 1);
+
+  var leads = readLeads_();
+  var mes = {}, pipeline = {}, leadsMes = {};
+  // Ganados del mes (por fecha de cierre) separados según el mes de la reunión
+  var ganadoDesglose = { delMes: { cantidad: 0, valor: 0 }, anteriores: { cantidad: 0, valor: 0 } };
+  STAGES.forEach(function (s) {
+    mes[s] = { cantidad: 0, valor: 0 };
+    pipeline[s] = { cantidad: 0, valor: 0 };
+    leadsMes[s] = { cantidad: 0, valor: 0 };
+  });
+
+  leads.forEach(function (l) {
+    var val = Number(l.valor) || 0;
+    if (pipeline[l.etapa]) { pipeline[l.etapa].cantidad++; pipeline[l.etapa].valor += val; }
+    var d = new Date(l.fechaEtapa);
+    if (d >= from && d < to && mes[l.etapa]) { mes[l.etapa].cantidad++; mes[l.etapa].valor += val; }
+    // Leads del mes (misma regla que el filtro de la pestaña Leads):
+    // solo cuenta la fecha de la reunión.
+    var r = new Date(l.fechaReunion);
+    var reunionEnMes = r >= from && r < to;
+    if (l.etapa === 'ganado' && d >= from && d < to) {
+      var part = reunionEnMes ? ganadoDesglose.delMes : ganadoDesglose.anteriores;
+      part.cantidad++; part.valor += val;
+    }
+    if (leadsMes[l.etapa] && reunionEnMes) {
+      leadsMes[l.etapa].cantidad++; leadsMes[l.etapa].valor += val;
+    }
+  });
+
+  // Ganados por día del mes (para la gráfica acumulada)
+  var days = new Date(year, month, 0).getDate();
+  var ganadosDia = [], compromisosDia = [];
+  for (var i = 0; i < days; i++) { ganadosDia.push(0); compromisosDia.push(0); }
+  leads.forEach(function (l) {
+    var d = new Date(l.fechaEtapa);
+    if (d < from || d >= to) return;
+    if (l.etapa === 'ganado') ganadosDia[d.getDate() - 1] += Number(l.valor) || 0;
+    if (l.etapa === 'compromiso') compromisosDia[d.getDate() - 1] += Number(l.valor) || 0;
+  });
+
+  var cerrados = mes.ganado.cantidad + mes.perdido.cantidad;
+  var proyValor = mes.ganado.valor + mes.compromiso.valor;
+  var metas = getGoals(year, month);
+  return {
+    metas: metas,
+    avance: {
+      mes: goalProgress_(metas.metaMes, mes.ganado.valor, proyValor),
+      personal: goalProgress_(metas.metaPersonal, mes.ganado.valor, proyValor)
+    },
+    // Ejecución de meta: vendido (ganado) / meta del mes
+    ejecucionMeta: metas.metaMes ? mes.ganado.valor / metas.metaMes : null,
+    year: year, month: month,
+    mes: mes,
+    leadsMes: leadsMes,
+    ganadoDesglose: ganadoDesglose,
+    pipeline: pipeline,
+    proyeccion: {
+      cantidad: mes.ganado.cantidad + mes.compromiso.cantidad,
+      valor: mes.ganado.valor + mes.compromiso.valor
+    },
+    tasaCierre: cerrados ? mes.ganado.cantidad / cerrados : null,
+    ganadosDia: ganadosDia,
+    compromisosDia: compromisosDia
+  };
+}
+
+/* ------------------------------------------------------------------ */
+/* Metas (privadas de cada usuario, una por mes)                       */
+/* ------------------------------------------------------------------ */
+
+function goalKey_(year, month) {
+  return 'METAS_' + year + '-' + (month < 10 ? '0' : '') + month;
+}
+
+/**
+ * Metas del mes del usuario. Si el mes no tiene metas propias, usa las del
+ * último mes anterior que las tenga (heredada = true).
+ */
+function getGoals(year, month) {
+  var now = new Date();
+  year = clampInt_(year, 2000, 2100, now.getFullYear());
+  month = clampInt_(month, 1, 12, now.getMonth() + 1);
+  var props = PropertiesService.getUserProperties();
+  var own = props.getProperty(goalKey_(year, month));
+  if (own) {
+    var g = safeObj_(own);
+    return { metaMes: Number(g.metaMes) || 0, metaPersonal: Number(g.metaPersonal) || 0, heredada: false };
+  }
+  var target = goalKey_(year, month), best = null;
+  var all = props.getProperties();
+  Object.keys(all).forEach(function (k) {
+    if (k.indexOf('METAS_') === 0 && k < target && (!best || k > best)) best = k;
+  });
+  if (best) {
+    var b = safeObj_(all[best]);
+    return { metaMes: Number(b.metaMes) || 0, metaPersonal: Number(b.metaPersonal) || 0, heredada: true, de: best.slice(6) };
+  }
+  return { metaMes: 0, metaPersonal: 0, heredada: false };
+}
+
+function saveGoals(year, month, goals) {
+  year = clampInt_(year, 2000, 2100, 0);
+  month = clampInt_(month, 1, 12, 0);
+  if (!year || !month) throw new Error('Mes no válido');
+  var metaMes = Number(goals && goals.metaMes), metaPersonal = Number(goals && goals.metaPersonal);
+  if (!isFinite(metaMes) || metaMes < 0 || !isFinite(metaPersonal) || metaPersonal < 0) {
+    throw new Error('Las metas deben ser números positivos');
+  }
+  currentUser_();
+  PropertiesService.getUserProperties().setProperty(goalKey_(year, month),
+    JSON.stringify({ metaMes: metaMes, metaPersonal: metaPersonal }));
+  return getGoals(year, month);
+}
+
+/**
+ * Histórico de metas: últimos `months` meses (hasta el actual), desde el primer
+ * mes con metas o ventas. Más reciente primero.
+ */
+function getGoalHistory(months) {
+  months = clampInt_(months, 1, 36, 12);
+  var now = new Date();
+  var to = monthKey_(now), from = monthKey_(new Date(now.getFullYear(), now.getMonth() - months + 1, 1));
+  var data = goalData_();
+  if (!data.firstKey) return [];
+  if (from < data.firstKey) from = data.firstKey;
+  return goalRange_(data, from, to).reverse();
+}
+
+/**
+ * Cumplimiento por mes entre dos meses 'YYYY-MM' (incluidos), en orden.
+ * Lo usa el gráfico de barras de cumplimiento.
+ */
+function getGoalRange(fromKey, toKey) {
+  var re = /^\d{4}-(0[1-9]|1[0-2])$/;
+  if (!re.test(String(fromKey)) || !re.test(String(toKey)) || fromKey > toKey) throw new Error('Periodo no válido');
+  var data = goalData_();
+  var out = goalRange_(data, fromKey, toKey);
+  if (out.length > 36) throw new Error('El periodo es muy largo');
+  return out;
+}
+
+function monthKey_(d) { return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); }
+
+function goalData_() {
+  var all = PropertiesService.getUserProperties().getProperties();
+  var goalKeys = Object.keys(all).filter(function (k) { return k.indexOf('METAS_') === 0; }).sort();
+  var ganadoPorMes = {};
+  var firstKey = goalKeys.length ? goalKeys[0].slice(6) : null;
+  readLeads_().forEach(function (l) {
+    if (l.etapa !== 'ganado' || !l.fechaEtapa) return;
+    var k = monthKey_(new Date(l.fechaEtapa));
+    ganadoPorMes[k] = ganadoPorMes[k] || { cantidad: 0, valor: 0 };
+    ganadoPorMes[k].cantidad++; ganadoPorMes[k].valor += Number(l.valor) || 0;
+    if (!firstKey || k < firstKey) firstKey = k;
+  });
+  return { all: all, goalKeys: goalKeys, ganadoPorMes: ganadoPorMes, firstKey: firstKey };
+}
+
+function goalRange_(data, fromKey, toKey) {
+  var curKey = monthKey_(new Date()), out = [];
+  var y = +fromKey.slice(0, 4), m = +fromKey.slice(5, 7);
+  for (var guard = 0; guard < 400; guard++) {
+    var key = y + '-' + ('0' + m).slice(-2);
+    if (key > toKey) break;
+    // Meta propia del mes o la última anterior (heredada)
+    var own = data.all['METAS_' + key], src = own ? key : null;
+    if (!own) {
+      for (var j = data.goalKeys.length - 1; j >= 0; j--) {
+        if (data.goalKeys[j].slice(6) < key) { own = data.all[data.goalKeys[j]]; src = data.goalKeys[j].slice(6); break; }
+      }
+    }
+    var g = own ? safeObj_(own) : {};
+    var metaMes = Number(g.metaMes) || 0, metaPersonal = Number(g.metaPersonal) || 0;
+    var gan = data.ganadoPorMes[key] || { cantidad: 0, valor: 0 };
+    out.push({
+      mes: key,
+      actual: key === curKey,
+      futuro: key > curKey,
+      metaMes: metaMes,
+      metaPersonal: metaPersonal,
+      heredada: !!src && src !== key,
+      ganado: gan.valor,
+      cantidadGanados: gan.cantidad,
+      cumplimientoMes: metaMes ? gan.valor / metaMes : null,
+      cumplimientoPersonal: metaPersonal ? gan.valor / metaPersonal : null
+    });
+    if (++m > 12) { m = 1; y++; }
+  }
+  return out;
+}
+
+function goalProgress_(meta, ganado, proyectado) {
+  if (!meta) return { meta: 0, faltante: null, faltanteProyectado: null, ejecucion: null, proyectado: null };
+  return {
+    meta: meta,
+    faltante: Math.max(0, meta - ganado),            // lo que falta vender
+    faltanteProyectado: Math.max(0, meta - proyectado), // lo que falta aun cerrando los compromisos
+    ejecucion: ganado / meta,                          // % ejecutado (ganado / meta)
+    proyectado: proyectado / meta                      // % proyectado ((ganado + compromiso) / meta)
+  };
+}
+
+function safeObj_(s) {
+  try { var v = JSON.parse(s); return v && typeof v === 'object' ? v : {}; } catch (e) { return {}; }
+}
+
+/* ------------------------------------------------------------------ */
+/* Almacenamiento (hoja en el Drive de cada usuario)                   */
+/* ------------------------------------------------------------------ */
+
+function currentUser_() {
+  var email = Session.getActiveUser().getEmail();
+  if (!email) throw new Error('No se pudo identificar tu cuenta de Google. Inicia sesión en Chrome y vuelve a abrir la app.');
+  return email;
+}
+
+function getSheet_() {
+  var props = PropertiesService.getUserProperties(); // propiedades privadas de cada usuario
+  var id = props.getProperty(PROP_SHEET_ID);
+  var ss = null;
+  if (id) {
+    try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; }
+  }
+  if (!ss) {
+    ss = SpreadsheetApp.create('Leads desde Calendar (datos)');
+    props.setProperty(PROP_SHEET_ID, ss.getId());
+    var first = ss.getSheets()[0];
+    first.setName(SHEET_NAME);
+    first.getRange(1, 1, first.getMaxRows(), HEADERS.length).setNumberFormat('@'); // todo como texto
+    first.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
+    first.setFrozenRows(1);
+  }
+  var sheet = ss.getSheetByName(SHEET_NAME);
+  if (!sheet) {
+    sheet = ss.insertSheet(SHEET_NAME);
+    sheet.getRange(1, 1, sheet.getMaxRows(), HEADERS.length).setNumberFormat('@');
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
+    sheet.setFrozenRows(1);
+  }
+  // Si la hoja viene de una versión anterior, agrega las columnas nuevas.
+  var lastCol = sheet.getLastColumn();
+  if (lastCol < HEADERS.length) {
+    sheet.getRange(1, lastCol + 1, sheet.getMaxRows(), HEADERS.length - lastCol).setNumberFormat('@');
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold');
+  }
+  return sheet;
+}
+
+/* ------------------------------------------------------------------ */
+/* Lectura del detalle de la reunión                                   */
+/* ------------------------------------------------------------------ */
+
+var GUEST_STATUS = { YES: 'aceptó', NO: 'rechazó', MAYBE: 'quizás', INVITED: 'sin respuesta', OWNER: 'organizador' };
+
+/*
+ * Qué etiqueta de la descripción alimenta cada campo del lead.
+ * Se comparan sin tildes y en minúsculas. Ajusta aquí si tu formato cambia.
+ * Formato de demos agendadas:
+ *   ORIGEN: ... | Comercio: ... | NIT: ... | Contacto: ... | Tel: ...
+ *   Dirección: ... | Ejecutivo HUBS/SMB solicitante: ...
+ *   Registro técnico del CRM ejecutado por: ... | Ejecutivo POS asignado al azar: ...
+ *   Hora de la demo: ... | Bloque virtual | NOTA DEL AGENDADOR | DURACIÓN
+ */
+var FIELD_MAP = {
+  empresa:      /^(comercio|empresa|negocio|razon social|company)$/,
+  nit:          /^(nit|rut|ruc|rfc|cuit|nif)$/,
+  contacto:     /^(contacto|nombre del contacto|nombre del cliente|nombre completo|nombre|cliente|invitee|name)$/,
+  celular:      /^(tel|tel\.|telefono|telefono de contacto|celular|cel|cel\.|movil|whatsapp|phone|phone number|mobile|numero de contacto)$/,
+  direccion:    /^(direccion|address|ubicacion)$/,
+  agendadoPor:  /^(ejecutivo .*solicitante|solicitante|agendad[oa] por|reservad[oa] por|programad[oa] por|booked by|scheduled by|invitee)$/,
+  registroCRM:  /^registro .*crm.*por$/,
+  ejecutivoPOS: /^ejecutivo pos.*$/,
+  origen:       /^origen$/,
+  horaDemo:     /^hora de la demo$/,
+  notaAgendador:/^nota del agendador$/,
+  correoAgendado:/^(invitee email|correo del agendador|email del agendador|correo del solicitante)$/
+};
+var EXTRACTED = Object.keys(FIELD_MAP);
+
+/**
+ * Lee el evento: título, fechas, invitados (con nombre y respuesta) y todos los
+ * campos "Etiqueta: valor" de la descripción, y los reparte en el lead.
+ */
+function eventDetails_(ev, me) {
+  var meLc = String(me || '').toLowerCase();
+  var desc = plainText_(ev.getDescription() || '');
+  var loc = String((ev.getLocation && ev.getLocation()) || '');
+
+  var guests = ev.getGuestList().map(function (g) {
+    var email = g.getEmail();
+    var name = (g.getName && g.getName()) || '';
+    var st = '';
+    try { st = GUEST_STATUS[String(g.getGuestStatus())] || ''; } catch (e) { st = ''; }
+    return { email: email, nombre: name && name !== email ? name : '', estado: st };
+  }).filter(function (g) { return g.email && g.email.toLowerCase() !== meLc; });
+
+  var campos = parseFields_(desc);
+  var out = {};
+  EXTRACTED.forEach(function (k) { out[k] = ''; });
+  campos.forEach(function (c) {
+    var key = normLabel_(c.etiqueta);
+    EXTRACTED.forEach(function (k) {
+      if (!out[k] && c.valor && FIELD_MAP[k].test(key)) out[k] = c.valor;
+    });
+  });
+
+  // Celular: el campo con etiqueta, o el primer número de la descripción/ubicación
+  var celular = out.celular ? extractPhone_(out.celular) : '';
+  if (!celular) celular = extractPhone_(desc) || extractPhone_(loc);
+
+  // Agendado por: separa nombre, correo y teléfono si vienen juntos
+  var agendadoPor = out.agendadoPor, correoAgendado = out.correoAgendado;
+  var em = agendadoPor.match(/[\w.+-]+@[\w-]+\.[\w.-]+/);
+  if (em && !correoAgendado) correoAgendado = em[0];
+  var telAg = extractPhone_(agendadoPor);
+  if (telAg && !out.celular) celular = telAg;
+  agendadoPor = agendadoPor.replace(em ? em[0] : '', '').replace(telAg || '', '')
+    .replace(/[<>()]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!agendadoPor) {
+    var creators = [];
+    try { creators = ev.getCreators() || []; } catch (e) { creators = []; }
+    var creator = creators[0] || '';
+    if (creator && creator.toLowerCase() !== meLc) {
+      var cg = guests.filter(function (g) { return g.email.toLowerCase() === creator.toLowerCase(); })[0];
+      agendadoPor = (cg && cg.nombre) || creator;
+      correoAgendado = correoAgendado || creator;
+    } else if (creator) {
+      agendadoPor = 'Yo (' + creator + ')';
+    }
+  }
+
+  out.celular = celular;
+  out.agendadoPor = agendadoPor.slice(0, 200);
+  out.correoAgendado = correoAgendado;
+  out.titulo = ev.getTitle() || '(sin título)';
+  out.fechaReunion = ev.getStartTime().toISOString();
+  out.fechaFin = ev.getEndTime().toISOString();
+  out.invitadosLista = guests;
+  out.invitados = guests.map(function (g) {
+    return (g.nombre ? g.nombre + ' <' + g.email + '>' : g.email) + (g.estado ? ' (' + g.estado + ')' : '');
+  }).join(', ');
+  out.campos = campos;
+  out.descripcion = desc;
+  return out;
+}
+
+/**
+ * Convierte la descripción en una lista [{etiqueta, valor}].
+ * - Varios campos en una línea separados por "|".
+ * - Si el valor está vacío, o el texto sigue en la línea de abajo, lo toma de ahí.
+ * - Etiquetas repetidas con valores distintos se unen con " · ".
+ */
+function parseFields_(text) {
+  var lines = String(text || '').split('\n');
+  var raw = [], last = null;
+  var LABEL_ONLY = /^(agendad[oa] por|reservad[oa] por|booked by|scheduled by)$/; // reservas de Google sin ":"
+  for (var i = 0; i < lines.length; i++) {
+    var line = lines[i].trim();
+    if (!line) { last = null; continue; }
+    var gotField = false;
+    line.split('|').forEach(function (part) {
+      part = part.trim().replace(/^[*\-•\s]+/, '');
+      var m = part.match(/^([^:：]{2,45}?)\s*[:：]\s*(.*)$/);
+      if (m && !/^https?$/i.test(m[1].trim()) && !/\d{3,}/.test(m[1])) {
+        last = { etiqueta: m[1].replace(/\*/g, '').trim(), valor: m[2].trim() };
+        raw.push(last); gotField = true;
+      } else if (!gotField && LABEL_ONLY.test(normLabel_(part))) {
+        last = { etiqueta: part, valor: '' };
+        raw.push(last); gotField = true;
+      }
+    });
+    // Línea sin etiqueta: continuación del último campo
+    if (!gotField && last && !/^https?:\/\//i.test(line) && line.indexOf(':') === -1) {
+      last.valor = last.valor ? last.valor + ' ' + line : line;
+    }
+  }
+  // Une etiquetas repetidas (p. ej. "Hora de la demo" dos veces)
+  var out = [], byKey = {};
+  raw.forEach(function (f) {
+    if (!f.valor) return;
+    var key = normLabel_(f.etiqueta);
+    if (!byKey[key]) { byKey[key] = { etiqueta: f.etiqueta, valor: f.valor }; out.push(byKey[key]); }
+    else if (byKey[key].valor.indexOf(f.valor) === -1) byKey[key].valor += ' · ' + f.valor;
+  });
+  return out;
+}
+
+function normLabel_(s) {
+  return String(s || '').toLowerCase()
+    .replace(/[áàä]/g, 'a').replace(/[éèë]/g, 'e').replace(/[íìï]/g, 'i')
+    .replace(/[óòö]/g, 'o').replace(/[úùü]/g, 'u').replace(/ñ/g, 'n')
+    .replace(/[*:：]/g, '').replace(/\s+/g, ' ').trim();
+}
+
+/** Devuelve el primer número telefónico (7 a 15 dígitos) que encuentre. */
+function extractPhone_(text) {
+  var lines = String(text || '').split('\n');
+  // Ignora líneas de acceso telefónico a videollamadas (Meet, Zoom, Teams)
+  var skip = /pin|únete|unete|join|dial|meet\.google|zoom|teams|id de (la )?reuni|meeting id|passcode|contraseña/i;
+  for (var i = 0; i < lines.length; i++) {
+    if (skip.test(lines[i])) continue;
+    var re = /\+?\(?\d[\d\s().-]{5,}\d/g, m;
+    while ((m = re.exec(lines[i])) !== null) {
+      var digits = m[0].replace(/\D/g, '');
+      if (digits.length < 7 || digits.length > 15) continue;
+      if (/^\d{4}-\d{2}-\d{2}/.test(m[0]) || /^\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}$/.test(m[0].trim())) continue; // fechas
+      return m[0].trim();
+    }
+  }
+  return '';
+}
+
+function plainText_(html) {
+  return String(html)
+    .replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|li|h\d)>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/\r/g, '');
+}
+
+function readLeads_() {
+  var me = currentUser_();
+  var values = getSheet_().getDataRange().getValues();
+  var out = [];
+  for (var i = 1; i < values.length; i++) {
+    var r = rowToObj_(values[i]);
+    if (r.id && r.owner === me) out.push(r); // doble filtro por usuario
+  }
+  return out;
+}
+
+function findLeadRow_(leadId) {
+  var me = currentUser_();
+  var sheet = getSheet_();
+  var values = sheet.getDataRange().getValues();
+  for (var i = 1; i < values.length; i++) {
+    var r = rowToObj_(values[i]);
+    if (r.id === String(leadId)) {
+      if (r.owner !== me) throw new Error('No autorizado');
+      return { sheet: sheet, row: i + 1, lead: r };
+    }
+  }
+  throw new Error('Lead no encontrado');
+}
+
+function rowToObj_(row) {
+  var o = {};
+  HEADERS.forEach(function (h, i) {
+    var v = row[i];
+    if (v instanceof Date) v = v.toISOString();
+    if (typeof v === 'string' && v.charAt(0) === "'") v = v.slice(1);
+    o[h] = (v === null || v === undefined) ? '' : v;
+  });
+  o.id = String(o.id); o.eventId = String(o.eventId);
+  o.valor = Number(o.valor) || 0;
+  return o;
+}
+
+function objToRow_(o) {
+  return HEADERS.map(function (h) {
+    var v = o[h] === undefined ? '' : o[h];
+    // Evita que Sheets convierta fechas ISO o textos tipo fórmula
+    return safeCell_(v);
+  });
+}
+
+/**
+ * Evita la inyección de fórmulas: un título o descripción de un evento puede
+ * venir de alguien de fuera (p. ej. "=IMPORTXML(...)"). Si el texto empieza
+ * como una fórmula, se guarda con un apóstrofo para que Sheets lo trate como
+ * texto. rowToObj_ quita ese apóstrofo al leer.
+ */
+function safeCell_(v) {
+  if (typeof v === 'string' && /^[=+\-@\t\r]/.test(v)) return "'" + v;
+  return v;
+}
+
+/** Valida un id de evento recibido desde el navegador. */
+function cleanEventId_(id) {
+  id = String(id == null ? '' : id);
+  if (!id || id.length > 300) throw new Error('Reunión no válida');
+  return id;
+}
+
+function publicLead_(l) {
+  return {
+    id: l.id, eventId: l.eventId, titulo: l.titulo, fechaReunion: l.fechaReunion,
+    invitados: l.invitados, empresa: l.empresa, contacto: l.contacto,
+    valor: Number(l.valor) || 0, etapa: l.etapa, fechaEtapa: l.fechaEtapa,
+    notas: l.notas, historial: safeJson_(l.historial), estadoEvento: l.estadoEvento,
+    celular: l.celular, agendadoPor: l.agendadoPor, correoAgendado: l.correoAgendado,
+    fechaFin: l.fechaFin, nit: l.nit, direccion: l.direccion, ejecutivoPOS: l.ejecutivoPOS,
+    registroCRM: l.registroCRM, origen: l.origen, horaDemo: l.horaDemo,
+    notaAgendador: l.notaAgendador, datosReunion: safeJson_(l.datosReunion),
+    gestionPendiente: pendingDocs_(safeJson_(l.historial))
+  };
+}
+
+function withLock_(fn) {
+  var lock = LockService.getUserLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function safeJson_(s) {
+  try { var v = JSON.parse(s); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+
+function clampInt_(v, min, max, def) {
+  v = parseInt(v, 10);
+  if (isNaN(v)) return def;
+  return Math.min(max, Math.max(min, v));
+}
+
+    return {
+      api: { getSessionInfo: getSessionInfo, getMeetings: getMeetings, getSettings: getSettings,
+        saveSettings: saveSettings, hideMeeting: hideMeeting, unhideMeeting: unhideMeeting,
+        syncLeadsWithCalendar: syncLeadsWithCalendar, getLeads: getLeads,
+        createLeadsFromEvents: createLeadsFromEvents, updateLead: updateLead, setStageDoc: setStageDoc,
+        deleteLead: deleteLead, getDashboard: getDashboard, getGoals: getGoals, saveGoals: saveGoals,
+        getGoalHistory: getGoalHistory, getGoalRange: getGoalRange },
+      HEADERS: HEADERS, objToRow_: objToRow_, eventDetails_: eventDetails_, DETAIL_FIELDS: DETAIL_FIELDS
+    };
+  })();
+
+  /* ---------------- datos ficticios ---------------- */
+  function seed() {
+    var rnd = (function (s) { return function () { s = (s * 1664525 + 1013904223) % 4294967296; return s / 4294967296; }; })(20261219);
+    function pick(a) { return a[Math.floor(rnd() * a.length)]; }
+    function between(a, b) { return a + Math.floor(rnd() * (b - a + 1)); }
+
+    var COMERCIOS = ['Panadería La Espiga Dorada', 'Ferretería El Tornillo Feliz', 'Droguería Salud Total del Barrio',
+      'Café Montaña Azul', 'Minimercado Don Chepe', 'Restaurante Sabor Paisa', 'Boutique Luna Morena',
+      'Papelería Arcoíris', 'Taller Motos El Rayo', 'Heladería Polo Norte', 'Frutería La Cosecha',
+      'Peluquería Estilo y Color', 'Licorera La 70', 'Pizzería Nápoles Express', 'Tienda Naturista Vida Verde',
+      'Carnicería El Buen Corte', 'Óptica Visión Clara', 'Veterinaria Patitas', 'Lavandería Burbujas',
+      'Zapatería Paso Firme', 'Floristería Jardín Secreto', 'Asadero El Fogón Llanero', 'Miscelánea Todo a Mil',
+      'Gimnasio Fuerza Caribe', 'Panadería Pan de Yuca La Abuela', 'Repuestos Autoparts del Sur',
+      'Restaurante Mar y Tierra', 'Cafetería El Tintico', 'Juguetería Mundo Mágico', 'Licores y Snacks La Esquina',
+      'Tienda de Mascotas Huellitas', 'Comidas Rápidas El Corrientazo', 'Distribuidora Granos del Valle',
+      'Spa Manos de Seda', 'Pastelería Dulce Tentación', 'Ferretería Construyamos', 'Librería Letras Vivas',
+      'Bar Café La Bohemia', 'Supermercado Familiar El Ahorro', 'Electrodomésticos Hogar Feliz',
+      'Panadería Trigo Fino', 'Restaurante Wok Bogotá', 'Droguería Farmavida', 'Arepas Doña Rosa',
+      'Moda Infantil Pequeños Pasos', 'Tecnología CeluFix', 'Cervecería Artesanal El Barril', 'Granero La Bendición'];
+    var CIUDADES = ['Bogotá', 'Medellín', 'Cali', 'Barranquilla', 'Bucaramanga', 'Pereira', 'Cartagena', 'Manizales', 'Ibagué', 'Cúcuta'];
+    var NOMBRES = ['María Fernanda', 'Juan Camilo', 'Luisa', 'Andrés Felipe', 'Diana', 'Carlos Arturo', 'Natalia', 'Jorge Iván',
+      'Paola', 'Sebastián', 'Claudia', 'Óscar', 'Valentina', 'Hernán', 'Sandra', 'Julián', 'Camila', 'Fabio', 'Lorena', 'Mauricio'];
+    var APELLIDOS = ['Restrepo', 'Gómez', 'Rodríguez', 'Martínez', 'Ospina', 'Cárdenas', 'Moreno', 'Jaramillo', 'Rojas',
+      'Castaño', 'Vargas', 'Londoño', 'Herrera', 'Pineda', 'Salazar', 'Quintero', 'Mejía', 'Arango'];
+    var EJECUTIVOS = [{ n: 'Carlos Rincón', e: 'carlos.rincon' }, { n: 'Marcela Duarte', e: 'marcela.duarte' },
+      { n: 'Felipe Ortiz', e: 'felipe.ortiz' }, { n: 'Juliana Prieto', e: 'juliana.prieto' }];
+    var CRM = ['Paula Méndez', 'Esteban Ruiz', 'Viviana Torres'];
+    var POS = ['Ana Demo', 'Ana Demo', 'Andrés Villamil', 'Ana Demo'];
+    var ORIGEN = ['Web', 'Referido', 'Llamada saliente', 'Feria comercial', 'WhatsApp', 'Redes sociales'];
+    var NOTAS = ['Quiere datáfono y facturación electrónica.', 'Tiene 2 sedes, pregunta por inventario compartido.',
+      'Usa caja registradora antigua, busca cambiar este mes.', 'Interesado en pagos con QR y Nequi.',
+      'Pide propuesta con 3 cajas.', 'Le preocupa el costo mensual, mostrar plan básico.',
+      'Necesita reportes de ventas diarios para el contador.', 'Quiere integrar domicilios.'];
+    var TIPOS = ['Panadería', 'Ferretería', 'Droguería', 'Café', 'Minimercado', 'Restaurante', 'Boutique', 'Papelería',
+      'Heladería', 'Peluquería', 'Pizzería', 'Óptica', 'Veterinaria', 'Zapatería', 'Floristería', 'Asadero', 'Gimnasio',
+      'Pastelería', 'Licorera', 'Frutería', 'Carnicería', 'Lavandería', 'Miscelánea', 'Cafetería', 'Tienda'];
+    var NOMBRES_COM = ['El Progreso', 'San Martín', 'La 80', 'Don Pepe', 'Santa Fe', 'El Roble', 'Las Palmas', 'La Estrella',
+      'Mi Barrio', 'El Sol', 'Doña Inés', 'La Sabana', 'El Prado', 'Los Andes', 'Primavera', 'La Floresta', 'Las Brisas',
+      'El Bosque', 'Granada', 'La Candelaria', 'El Trébol', 'Villa Luz'];
+    var extra = [];
+    TIPOS.forEach(function (t) { NOMBRES_COM.forEach(function (x) { extra.push(t + ' ' + x); }); });
+    var poolCom = COMERCIOS.slice();
+    function nextComercio() {
+      if (!poolCom.length) poolCom = extra.splice(0);
+      if (!poolCom.length) return pick(TIPOS) + ' ' + pick(NOMBRES_COM) + ' ' + between(2, 9);
+      return poolCom.splice(Math.floor(rnd() * poolCom.length), 1)[0];
+    }
+    var DOM = 'empresa.example';
+    var now = new Date();
+    var DAY = 86400000;
+    var events = [], n = 0;
+    function slug(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ''); }
+    function at(daysFromNow, hour, min) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + daysFromNow, hour, min || 0);
+      return d;
+    }
+    function hora(h, m) { var p = h >= 12 ? 'p. m.' : 'a. m.'; var hh = h > 12 ? h - 12 : h; return hh + ':' + (m < 10 ? '0' : '') + m + ' ' + p; }
+
+    // Demos con comercios (unos 14 por mes durante ~11 meses, y algunas futuras)
+    for (var day = -305; day <= 30; day++) {
+      var wd = at(day, 9).getDay();
+      if (wd === 0 || wd === 6) continue;
+      var k = rnd() < 0.62 ? 1 : 0;
+      if (day > -40 && day < 0) k += rnd() < 0.25 ? 1 : 0;
+      for (var q = 0; q < k; q++) {
+        var h = pick([8, 9, 10, 11, 14, 15, 16]), mi = pick([0, 30]);
+        var ini = at(day, h, mi), fin = new Date(ini.getTime() + 45 * 60000);
+        var com = nextComercio();
+        var cn = pick(NOMBRES) + ' ' + pick(APELLIDOS);
+        var tel = '+57 3' + between(0, 2) + between(0, 9) + ' 555 ' + ('000' + between(0, 9999)).slice(-4);
+        var nit = '9' + between(0, 1) + between(0, 9) + '.' + between(100, 999) + '.' + between(100, 999) + '-' + between(0, 9);
+        var ej = pick(EJECUTIVOS), city = pick(CIUDADES);
+        var desc = 'ORIGEN: ' + pick(ORIGEN) + '\n' +
+          'Comercio: ' + com + ' | NIT: ' + nit + '\n' +
+          'Contacto: ' + cn + ' | Tel: ' + tel + '\n' +
+          'Dirección: ' + pick(['Cra', 'Calle', 'Av.']) + ' ' + between(1, 120) + ' # ' + between(1, 99) + '-' + between(1, 99) + ', ' + city + '\n' +
+          'Ejecutivo HUBS/SMB solicitante: ' + ej.n + '\n' +
+          'Registro técnico del CRM ejecutado por: ' + pick(CRM) + '\n' +
+          'Ejecutivo POS asignado al azar: ' + pick(POS) + '\n' +
+          'Hora de la demo: ' + hora(h, mi) + '\n' +
+          'Bloque virtual\n' +
+          'NOTA DEL AGENDADOR: ' + pick(NOTAS) + '\n' +
+          'DURACIÓN: 45 minutos\n\nUnirse con Google Meet: https://meet.google.com/abc-defg-hij';
+        events.push({
+          id: 'demo-ev-' + (++n) + '@google.com', tipo: 'demo', titulo: 'Demo POS – ' + com,
+          ini: ini.toISOString(), fin: fin.toISOString(), desc: desc, creador: ej.e + '@' + DOM,
+          inv: [{ email: slug(cn.split(' ')[0]) + '@' + slug(com).slice(0, 14) + '.example', nombre: cn, st: pick(['YES', 'YES', 'MAYBE', 'INVITED']) },
+                { email: ej.e + '@' + DOM, nombre: ej.n, st: 'YES' }]
+        });
+      }
+    }
+    // Reuniones internas (se ocultan solas por la regla de dominio)
+    var INTERNAS = ['Comité comercial semanal', 'Uno a uno con líder', 'Capacitación nuevo plan POS', 'Revisión de metas del equipo'];
+    for (var dd = -60; dd <= 14; dd++) {
+      var w = at(dd, 8).getDay();
+      if (w === 1 || (w === 4 && rnd() < 0.5)) {
+        var tt = w === 1 ? INTERNAS[0] : pick(INTERNAS.slice(1));
+        var s = at(dd, w === 1 ? 8 : 17), f = new Date(s.getTime() + 3600000);
+        events.push({ id: 'demo-int-' + (++n) + '@google.com', tipo: 'interna', titulo: tt, ini: s.toISOString(), fin: f.toISOString(),
+          desc: 'Agenda: avances de la semana y casos por destrabar.', creador: 'juliana.prieto@' + DOM,
+          inv: [{ email: 'juliana.prieto@' + DOM, nombre: 'Juliana Prieto', st: 'YES' }, { email: 'felipe.ortiz@' + DOM, nombre: 'Felipe Ortiz', st: 'YES' }] });
+      }
+    }
+    st = { v: 1, creado: now.toISOString(), props: { LEADS_SHEET_ID: 'demo-sheet' }, sheets: { Leads: [GAS.HEADERS.slice()] }, events: events };
+
+    // Metas: cambian dos veces en el año
+    for (var mback = 11; mback >= 0; mback -= 1) {
+      var md = new Date(now.getFullYear(), now.getMonth() - mback, 1);
+      var key = 'METAS_' + md.getFullYear() + '-' + ('0' + (md.getMonth() + 1)).slice(-2);
+      if (mback === 10) st.props[key] = JSON.stringify({ metaMes: 20000000, metaPersonal: 24000000 });
+      if (mback === 6) st.props[key] = JSON.stringify({ metaMes: 25000000, metaPersonal: 30000000 });
+      if (mback === 0) st.props[key] = JSON.stringify({ metaMes: 30000000, metaPersonal: 36000000 });
+    }
+
+    // Leads: casi todas las demos pasadas, con etapas según su antigüedad
+    var rows = st.sheets.Leads, refN = 4100;
+    var lim = now.getTime() - 3600000;
+    events.filter(function (e) { return e.tipo === 'demo'; }).forEach(function (e) {
+      var t0 = new Date(e.ini).getTime(), age = (now.getTime() - t0) / DAY;
+      if (age < -7) return;                        // futuras lejanas: aún no son lead
+      if (age < 12 && rnd() < 0.35) return;         // algunas recientes sin convertir, para probar
+      var path, r = rnd();
+      if (age < 0) path = ['pendiente'];
+      else if (age < 4) path = r < 0.6 ? ['pendiente'] : ['pendiente', 'negociacion'];
+      else if (age < 15) path = r < 0.15 ? ['pendiente'] : r < 0.42 ? ['pendiente', 'negociacion'] : r < 0.66 ? ['pendiente', 'negociacion', 'compromiso']
+        : r < 0.9 ? ['pendiente', 'negociacion', 'compromiso', 'ganado'] : ['pendiente', 'negociacion', 'perdido'];
+      else if (age < 40) path = r < 0.12 ? ['pendiente', 'negociacion'] : r < 0.3 ? ['pendiente', 'negociacion', 'compromiso']
+        : r < 0.78 ? ['pendiente', 'negociacion', 'compromiso', 'ganado'] : ['pendiente', 'negociacion', 'perdido'];
+      else path = r < 0.05 ? ['pendiente', 'negociacion'] : r < 0.5 ? ['pendiente', 'negociacion', 'compromiso', 'ganado']
+        : r < 0.62 ? ['pendiente', 'negociacion', 'compromiso', 'perdido'] : ['pendiente', 'negociacion', 'perdido'];
+      var created = Math.min(lim, Math.max(t0 - 2 * DAY, t0 - between(1, 5) * DAY));
+      if (age < 0) created = lim - between(1, 48) * 3600000;
+      var hist = [{ etapa: 'pendiente', fecha: new Date(created).toISOString() }], t = Math.max(created, t0);
+      for (var i = 1; i < path.length; i++) {
+        t = Math.min(lim, t + between(1, age < 20 ? 3 : 7) * DAY + between(0, 8) * 3600000);
+        var doc = !(i === path.length - 1 && age < 30 && rnd() < 0.3);
+        hist.push({ etapa: path[i], fecha: new Date(t).toISOString(), documentado: doc,
+          referencia: doc ? 'CRM-' + (refN++) : '', fechaDoc: doc ? new Date(t).toISOString() : '' });
+      }
+      var last = hist[hist.length - 1];
+      var d = GAS.eventDetails_(makeEvent(e), DEMO_EMAIL);
+      var lead = { id: Utilities.getUuid(), owner: DEMO_EMAIL, eventId: e.id, titulo: d.titulo,
+        fechaReunion: d.fechaReunion, fechaFin: d.fechaFin, invitados: d.invitados,
+        valor: path.length > 1 ? between(12, 75) * 100000 : 0,
+        etapa: last.etapa, fechaEtapa: last.fecha,
+        notas: path.length > 2 ? pick(['Envié propuesta por correo.', 'Pidió descuento por pago anual.', 'Llamar el viernes para confirmar.', 'Ya probó el datáfono en la demo.']) : '',
+        creado: hist[0].fecha, actualizado: last.fecha, historial: JSON.stringify(hist),
+        estadoEvento: 'activo', datosReunion: JSON.stringify(d.campos),
+        gestionPendiente: String(hist.filter(function (h, j) { return j > 0 && h.documentado === false; }).length) };
+      GAS.DETAIL_FIELDS.forEach(function (f) { lead[f] = d[f] || ''; });
+      rows.push(GAS.objToRow_(lead));
+    });
+    save();
+  }
+
+  st = load();
+  if (!st) seed();
+
+  /* ---------------- google.script.run simulado ---------------- */
+  function runner(ok, ko) {
+    var r = {
+      withSuccessHandler: function (f) { return runner(f, ko); },
+      withFailureHandler: function (f) { return runner(ok, f); }
+    };
+    Object.keys(GAS.api).forEach(function (name) {
+      r[name] = function () {
+        var args = JSON.parse(JSON.stringify([].slice.call(arguments)));
+        setTimeout(function () {
+          var res, err = null;
+          try { res = GAS.api[name].apply(null, args); res = res === undefined ? null : JSON.parse(JSON.stringify(res)); save(); }
+          catch (e) { err = e instanceof Error ? e : new Error(String(e)); }
+          if (err) { if (ko) ko(err); } else if (ok) ok(res);
+        }, 120 + Math.random() * 180);
+      };
+    });
+    return r;
+  }
+  window.google = { script: { get run() { return runner(null, null); } } };
+
+  window.leadsDemoReset = function () {
+    try { localStorage.removeItem(STORE); } catch (e) {}
+    location.reload();
+  };
+})();
+
+</script>
+<script>
+var STAGE_LABEL = {pendiente:'Pendiente', negociacion:'Negociación', compromiso:'Compromiso', ganado:'Ganado', perdido:'Perdido'};
+var MONEY = new Intl.NumberFormat('es-CO', {style:'currency', currency:'COP', maximumFractionDigits:0});
+var state = {stages:[], meetings:[], leads:[], selected:{}, y:new Date().getFullYear(), m:new Date().getMonth()+1, editing:null};
+
+function $(id){return document.getElementById(id)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function guestTxt(g){return (g.nombre?g.nombre+' ('+g.email+')':g.email)+(g.estado?' · '+g.estado:'')}
+function telLink(t){if(!t)return '—';var d=t.replace(/[^\d+]/g,'');return '<a href="tel:'+esc(d)+'">'+esc(t)+'</a> · <a target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(d.replace('+',''))+'">WhatsApp</a>'}
+function fmtDate(iso){if(!iso)return '';var d=new Date(iso);return d.toLocaleDateString('es',{day:'2-digit',month:'short',year:'numeric'})+' '+d.toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'})}
+function toast(msg){var t=$('toast');t.textContent=msg;t.style.display='block';clearTimeout(toast._t);toast._t=setTimeout(function(){t.style.display='none'},3000)}
+function call(fn){var args=[].slice.call(arguments,1);return new Promise(function(ok,ko){var r=google.script.run.withSuccessHandler(ok).withFailureHandler(function(e){toast('Error: '+(e&&e.message||e));ko(e)});r[fn].apply(r,args)})}
+
+/* ---------- pestañas ---------- */
+document.querySelectorAll('nav button').forEach(function(b){
+  b.onclick=function(){
+    document.querySelectorAll('nav button').forEach(function(x){x.classList.toggle('on',x===b)});
+    ['reuniones','leads','tablero'].forEach(function(t){$('tab-'+t).classList.toggle('hidden',t!==b.dataset.tab)});
+    if(b.dataset.tab==='leads')loadLeads();
+    if(b.dataset.tab==='tablero')loadDashboard();
+  };
+});
+
+/* ---------- reuniones ---------- */
+function loadMeetings(){
+  $('meetings').innerHTML='<div class="empty">Leyendo tu calendario…</div>';
+  return call('getMeetings',+$('back').value,+$('ahead').value).then(function(list){state.meetings=list;state.selected={};renderMeetings()});
+}
+function matchQ(m,q){return !q||(m.titulo+' '+m.empresa+' '+m.contacto+' '+m.ejecutivoPOS+' '+m.agendadoPor+' '+m.celular+' '+m.invitados.map(guestTxt).join(' ')).toLowerCase().indexOf(q)>=0}
+function renderHidden(){
+  var q=$('q').value.toLowerCase(),list=state.meetings.filter(function(m){return m.oculta&&matchQ(m,q)});
+  $('hiddenSum').textContent='Reuniones ocultas ('+list.length+')';
+  $('hiddenList').innerHTML=list.length?'<table class="hlist">'+list.map(function(m){
+    return '<tr><td><b>'+esc(m.titulo)+'</b><div class="small">'+esc(fmtDate(m.inicio))+' · '+(m.invitados.map(function(g){return esc(g.email)}).join(', ')||'sin invitados')+'</div></td>'+
+      '<td class="small">'+(m.oculta==='manual'?'Marcada como interna':'Regla de dominio')+'</td>'+
+      '<td style="text-align:right"><button class="btn small unhide" data-id="'+esc(m.eventId)+'" type="button">↩️ Recuperar</button></td></tr>'}).join('')+'</table>'
+    :'<div class="empty small">No hay reuniones ocultas en este rango.</div>';
+  document.querySelectorAll('.unhide').forEach(function(b){b.onclick=function(){
+    b.disabled=true;call('unhideMeeting',b.dataset.id).then(function(){
+      state.meetings.forEach(function(m){if(m.eventId===b.dataset.id)m.oculta=null});renderMeetings();toast('Reunión recuperada')}).catch(function(){b.disabled=false})}});
+}
+function renderMeetings(){
+  renderHidden();
+  var q=$('q').value.toLowerCase();
+  var list=state.meetings.filter(function(m){return !m.oculta&&matchQ(m,q)});
+  if(!list.length){$('meetings').innerHTML='<div class="empty">No hay reuniones en este rango.</div>';updateCreateBtn();return}
+  var h='<table><thead><tr><th style="width:32px"><input type="checkbox" id="all"></th><th>Reunión</th><th>Fecha</th><th>Agendado por</th><th>Celular</th><th>Invitados</th><th>Estado</th></tr></thead><tbody>';
+  list.forEach(function(m){
+    h+='<tr class="'+(m.leadId?'islead':'')+'"><td class="ck">'+(m.leadId?'':'<input type="checkbox" class="sel" data-id="'+esc(m.eventId)+'"'+(state.selected[m.eventId]?' checked':'')+'>')+'</td>'+
+       '<td class="mt"><b>'+esc(m.titulo)+'</b>'+((m.empresa||m.contacto)?'<div>'+esc([m.empresa,m.contacto].filter(Boolean).join(' · '))+'</div>':'')+
+       (m.ejecutivoPOS?'<div class="small">Ejecutivo POS: '+esc(m.ejecutivoPOS)+'</div>':'')+
+       (!m.empresa&&!m.contacto&&m.descripcion?'<div class="small">'+esc(m.descripcion.slice(0,120))+'</div>':'')+'</td>'+
+       '<td data-label="Fecha">'+esc(fmtDate(m.inicio))+'</td>'+
+       '<td data-label="Agendado por">'+esc(m.agendadoPor||'—')+(m.correoAgendado?'<div class="small">'+esc(m.correoAgendado)+'</div>':'')+'</td>'+
+       '<td class="small" data-label="Celular">'+(m.celular?esc(m.celular):'—')+'</td>'+
+       '<td class="small" data-label="Invitados">'+(m.invitados.map(function(g){return esc(guestTxt(g))}).join('<br>')||'—')+'</td>'+
+       '<td class="st">'+(m.leadId?'<span class="tag" style="background:var(--ganado)">Ya es lead</span>':'<button class="btn small hideBtn" data-id="'+esc(m.eventId)+'" type="button" title="No es con un cliente: ocultarla">🙈 Interna</button>')+'</td></tr>';
+  });
+  $('meetings').innerHTML=h+'</tbody></table>';
+  document.querySelectorAll('.hideBtn').forEach(function(b){b.onclick=function(){
+    b.disabled=true;call('hideMeeting',b.dataset.id).then(function(){
+      state.meetings.forEach(function(m){if(m.eventId===b.dataset.id)m.oculta='manual'});delete state.selected[b.dataset.id];
+      renderMeetings();toast('Reunión oculta. Puedes recuperarla en "Reuniones ocultas".')}).catch(function(){b.disabled=false})}});
+  document.querySelectorAll('.sel').forEach(function(c){c.onchange=function(){if(c.checked)state.selected[c.dataset.id]=true;else delete state.selected[c.dataset.id];updateCreateBtn()}});
+  $('all').onchange=function(e){document.querySelectorAll('.sel').forEach(function(c){c.checked=e.target.checked;c.onchange()})};
+  updateCreateBtn();
+}
+function updateCreateBtn(){var n=Object.keys(state.selected).length;$('btnCreate').textContent='Crear leads ('+n+')';$('btnCreate').disabled=!n}
+$('q').oninput=renderMeetings;
+function paintRules(c){
+  state.rules=c;$('ruleOn').checked=c.reglaDominio;$('ruleDoms').value=c.dominios.join(', ');
+  $('ruleNote').textContent=c.dominioPublico&&!c.dominios.length?'Tu cuenta es '+c.miDominio+' (dominio público). Escribe el dominio de tu empresa para activar la regla.':
+    'Se ocultan las reuniones en las que todos los invitados son de estos dominios (o que no tienen invitados). Nunca se ocultan las que ya son lead ni las que traen datos de cliente (Comercio, Contacto o Tel).';
+}
+$('btnRules').onclick=function(){var p=$('rulesPanel');p.classList.toggle('hidden');if(!state.rules)call('getSettings').then(paintRules)};
+$('ruleSave').onclick=function(){
+  $('ruleSave').disabled=true;
+  call('saveSettings',{reglaDominio:$('ruleOn').checked,dominios:$('ruleDoms').value}).then(function(c){paintRules(c);toast(c.reglaDominio?'Regla guardada':'Regla desactivada');return loadMeetings()})
+    .finally(function(){$('ruleSave').disabled=false});
+};
+$('back').onchange=$('ahead').onchange=$('btnReload').onclick=loadMeetings;
+$('btnCreate').onclick=function(){
+  var ids=Object.keys(state.selected);$('btnCreate').disabled=true;
+  call('createLeadsFromEvents',ids).then(function(r){toast(r.creados+' lead(s) creado(s)');return loadMeetings()}).catch(function(){updateCreateBtn()});
+};
+
+/* ---------- leads (pipeline) ---------- */
+function loadLeads(){return call('getLeads').then(function(l){state.leads=l;fillMonths();renderBoard()})}
+function ym(iso){if(!iso)return '';var d=new Date(iso);return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)}
+// Un lead pertenece al mes en que fue la reunión
+function inMonth(l,key){return key==='todos'||ym(l.fechaReunion)===key}
+function fillMonths(){
+  var sel=$('leadMonth'),cur=sel.value||ym(new Date().toISOString()),set={};
+  set[ym(new Date().toISOString())]=1;
+  state.leads.forEach(function(l){if(l.fechaReunion)set[ym(l.fechaReunion)]=1});
+  var keys=Object.keys(set).sort().reverse();
+  sel.innerHTML=keys.map(function(k){var p=k.split('-');var t=new Date(+p[0],+p[1]-1,1).toLocaleDateString('es',{month:'long',year:'numeric'});
+    return '<option value="'+k+'">'+t.charAt(0).toUpperCase()+t.slice(1)+'</option>'}).join('')+'<option value="todos">Todos los meses</option>';
+  sel.value=(set[cur]||cur==='todos')?cur:ym(new Date().toISOString());
+}
+function renderBoard(){
+  var mk=$('leadMonth').value||ym(new Date().toISOString());
+  var shown=state.leads.filter(function(l){return inMonth(l,mk)}).length;
+  $('leadCount').textContent=shown+' de '+state.leads.length+' leads';
+  var q=$('q2').value.toLowerCase(),onlyPend=$('onlyPend').checked;
+  var pend=state.leads.filter(function(l){return inMonth(l,mk)&&l.gestionPendiente}).length;
+  $('pendLbl').textContent='Solo sin documentar ('+pend+')';
+  var h='',tabs='';
+  if(!state.mStage)state.mStage=state.stages[0];
+  state.stages.forEach(function(s){
+    var items=state.leads.filter(function(l){return l.etapa===s&&inMonth(l,mk)&&(!onlyPend||l.gestionPendiente)&&(!q||(l.titulo+' '+l.empresa+' '+l.contacto+' '+l.invitados+' '+l.celular+' '+l.agendadoPor+' '+l.nit+' '+l.ejecutivoPOS).toLowerCase().indexOf(q)>=0)});
+    var total=items.reduce(function(a,l){return a+l.valor},0);
+    tabs+='<button class="chip'+(s===state.mStage?' on':'')+'" data-stage="'+s+'" style="--c:var(--'+s+')">'+STAGE_LABEL[s]+' <b>'+items.length+'</b></button>';
+    h+='<div class="col'+(s===state.mStage?' on':'')+'" data-stage="'+s+'"><h3><span style="color:var(--'+s+')">'+STAGE_LABEL[s]+' ('+items.length+')</span><span class="small">'+MONEY.format(total)+'</span></h3>';
+    items.forEach(function(l){
+      h+='<div class="lead" draggable="true" data-id="'+esc(l.id)+'" style="border-left-color:var(--'+s+')"><b>'+esc(l.titulo)+'</b>'+
+         '<div class="small">'+esc([l.empresa,l.contacto].filter(Boolean).join(' · ')||l.agendadoPor||'')+'</div>'+
+         (function(){var t=(l.celular||'').replace(/[^\d+]/g,'');
+           return t?'<div class="celNum">📱 '+esc(l.celular)+'</div><div class="cel"><a class="celCall" href="tel:'+esc(t)+'" target="_top" title="Llamar a '+esc(l.celular)+'">📞 Llamar</a>'+
+             '<a class="celWa" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(t.replace('+',''))+'" title="Abrir WhatsApp">💬 WhatsApp</a></div>'
+           :'<div class="cel none small">📱 Sin celular · toca para agregarlo</div>'})()+
+         (l.ejecutivoPOS?'<div class="small">POS: '+esc(l.ejecutivoPOS.replace(/\s*\S+@\S+/,''))+'</div>':'')+
+         '<div class="small">'+esc(fmtDate(l.fechaReunion))+(l.estadoEvento==='eliminado'?' · <span style="color:var(--perdido)">reunión eliminada</span>':'')+'</div>'+
+         (l.gestionPendiente?'<div class="docbadge">⚠️ Gestión sin documentar'+(l.gestionPendiente>1?' ('+l.gestionPendiente+')':'')+'</div>':'')+
+         '<div class="lfoot"><span style="font-weight:600">'+MONEY.format(l.valor)+'</span>'+
+         '<select class="moveTo" data-id="'+esc(l.id)+'" aria-label="Mover a otra etapa"><option value="">Mover a…</option>'+
+         state.stages.filter(function(x){return x!==s}).map(function(x){return '<option value="'+x+'">'+STAGE_LABEL[x]+'</option>'}).join('')+'</select></div></div>';
+    });
+    if(!items.length)h+='<div class="empty small">Sin leads en esta etapa.</div>';
+    h+='</div>';
+  });
+  $('board').innerHTML=h;
+  $('stageTabs').innerHTML=tabs;
+  document.querySelectorAll('.chip').forEach(function(c){c.onclick=function(){setStage(c.dataset.stage)}});
+  var on=document.querySelector('.chip.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
+  document.querySelectorAll('.moveTo').forEach(function(sel){
+    sel.onclick=function(e){e.stopPropagation()};
+    sel.onchange=function(){if(sel.value)moveLead(sel.dataset.id,sel.value)};
+  });
+  document.querySelectorAll('.lead').forEach(function(el){
+    el.onclick=function(e){if(e.target.closest('a'))return;openLead(el.dataset.id)};
+    el.ondragstart=function(e){e.dataTransfer.setData('text',el.dataset.id)};
+  });
+  document.querySelectorAll('.col').forEach(function(col){
+    col.ondragover=function(e){e.preventDefault()};
+    col.ondrop=function(e){e.preventDefault();var id=e.dataTransfer.getData('text');var l=find(id);if(l&&l.etapa!==col.dataset.stage)moveLead(id,col.dataset.stage)};
+  });
+}
+function setStage(s){state.mStage=s;renderBoard()}
+// Deslizar a izquierda/derecha cambia de etapa en el celular
+(function(){
+  var x0=null,y0=null,b=$('board');
+  b.addEventListener('touchstart',function(e){x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  b.addEventListener('touchend',function(e){
+    if(x0==null)return;var dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+    if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+    var i=state.stages.indexOf(state.mStage)+(dx<0?1:-1);
+    if(i>=0&&i<state.stages.length)setStage(state.stages[i]);
+  },{passive:true});
+})();
+/* ---------- control de documentación en la otra app ---------- */
+// Pregunta si la gestión quedó documentada. Resuelve {documentado, referencia} o null si se cancela.
+function askDoc(title,sub,markOnly){
+  return new Promise(function(resolve){
+    var d=$('docDlg'),done=false;
+    $('docTitle').textContent=title;$('docSub').textContent=sub||'';$('docRef').value='';
+    document.querySelectorAll('input[name=docOk]').forEach(function(r){r.checked=markOnly&&r.value==='si';r.parentNode.classList.toggle('hidden',!!markOnly&&r.value==='no')});
+    $('docOk').disabled=!markOnly;$('docRefWrap').classList.toggle('hidden',!markOnly);
+    document.querySelectorAll('input[name=docOk]').forEach(function(r){r.onchange=function(){$('docOk').disabled=false;$('docRefWrap').classList.toggle('hidden',r.value!=='si'||!r.checked)}});
+    var finish=function(v){if(done)return;done=true;d.close();resolve(v)};
+    $('docCancel').onclick=function(){finish(null)};
+    d.oncancel=function(e){e.preventDefault();finish(null)};
+    $('docOk').onclick=function(){var c=document.querySelector('input[name=docOk]:checked');finish({documentado:!!c&&c.value==='si',referencia:$('docRef').value.trim()})};
+    d.showModal();
+  });
+}
+// Cambiar de etapa siempre pasa por la pregunta de documentación
+function moveLead(id,stage,extra){
+  var l=find(id);if(!l)return Promise.resolve(null);
+  return askDoc('¿Documentaste la gestión en la otra app?',l.titulo+': '+STAGE_LABEL[l.etapa]+' → '+STAGE_LABEL[stage]).then(function(ans){
+    if(!ans){renderBoard();return null}
+    var ch=Object.assign({},extra||{},{etapa:stage,documentado:ans.documentado,referencia:ans.referencia});
+    return saveLead(id,ch).then(function(){toast('Movido a '+STAGE_LABEL[stage]+(ans.documentado?'':' · gestión pendiente de documentar'));return true});
+  });
+}
+function renderDocHist(l){
+  var h=l.historial||[];
+  $('dHist').innerHTML='<div class="small" style="margin-bottom:4px"><b>Historial de etapas y documentación</b></div>'+h.map(function(x,i){
+    var st=i===0?'<span class="small">creación del lead</span>':x.documentado===true?'<span class="docok">✅ Documentada'+(x.referencia?' · '+esc(x.referencia):'')+'</span>':
+      x.documentado===false?'<span class="docpend">⚠️ Sin documentar</span> <button class="btn small markDoc" type="button" data-i="'+i+'">Marcar documentada</button>':'<span class="small">sin dato</span>';
+    return '<div class="hrow"><span class="sw" style="background:var(--'+esc(x.etapa)+')"></span><b>'+STAGE_LABEL[x.etapa]+'</b> <span class="small">'+new Date(x.fecha).toLocaleDateString('es')+'</span><span class="hst">'+st+'</span></div>';
+  }).join('');
+  document.querySelectorAll('.markDoc').forEach(function(b){b.onclick=function(){
+    askDoc('Marcar gestión como documentada',STAGE_LABEL[h[+b.dataset.i].etapa]+' · '+new Date(h[+b.dataset.i].fecha).toLocaleDateString('es'),true).then(function(ans){
+      if(!ans||!ans.documentado)return;
+      call('setStageDoc',l.id,+b.dataset.i,true,ans.referencia).then(function(u){
+        state.leads=state.leads.map(function(x){return x.id===u.id?u:x});renderBoard();renderDocHist(u);toast('Gestión documentada')});
+    })}});
+}
+function find(id){return state.leads.filter(function(l){return l.id===id})[0]}
+function saveLead(id,changes){return call('updateLead',id,changes).then(function(u){state.leads=state.leads.map(function(l){return l.id===id?u:l});renderBoard();toast('Lead actualizado')})}
+function openLead(id){
+  var l=find(id);if(!l)return;state.editing=id;
+  $('dTitle').textContent=l.titulo;
+  $('dMeta').textContent='Reunión: '+fmtDate(l.fechaReunion)+(l.fechaFin?' a '+new Date(l.fechaFin).toLocaleTimeString('es',{hour:'2-digit',minute:'2-digit'}):'');
+  $('dInfo').innerHTML='<b>Invitados:</b> '+(esc(l.invitados)||'—')+(l.correoAgendado?'<br><b>Correo de quien agendó:</b> '+esc(l.correoAgendado):'')+'<br><b>Celular:</b> '+telLink(l.celular);
+  var tel=(l.celular||'').replace(/[^\d+]/g,'');
+  $('dQuick').innerHTML=tel?'<a class="bigbtn call" target="_top" href="tel:'+esc(tel)+'">📞 Llamar</a><a class="bigbtn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/'+esc(tel.replace('+',''))+'">💬 WhatsApp</a>':'';
+  $('dAgendado').value=l.agendadoPor||'';$('dCelular').value=l.celular||'';
+  $('dNit').value=l.nit||'';$('dDireccion').value=l.direccion||'';$('dPOS').value=l.ejecutivoPOS||'';
+  $('dDatos').innerHTML=(l.datosReunion||[]).map(function(c){return '<tr><th>'+esc(c.etiqueta)+'</th><td>'+esc(c.valor)+'</td></tr>'}).join('')||'<tr><td>La descripción no tiene campos con formato "Etiqueta: valor".</td></tr>';
+  $('dEtapa').innerHTML=state.stages.map(function(s){return '<option value="'+s+'"'+(s===l.etapa?' selected':'')+'>'+STAGE_LABEL[s]+'</option>'}).join('');
+  $('dValor').value=l.valor||'';$('dEmpresa').value=l.empresa;$('dContacto').value=l.contacto;$('dNotas').value=l.notas;
+  renderDocHist(l);
+  $('dlg').showModal();
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  $('leadForm').scrollTop=0;$('dlg').scrollTop=0;
+}
+$('dSave').onclick=function(){
+  var ch={valor:Number($('dValor').value)||0,empresa:$('dEmpresa').value,contacto:$('dContacto').value,notas:$('dNotas').value,agendadoPor:$('dAgendado').value,celular:$('dCelular').value,nit:$('dNit').value,direccion:$('dDireccion').value,ejecutivoPOS:$('dPOS').value};
+  var l=find(state.editing),st=$('dEtapa').value;
+  var p=(l&&st!==l.etapa)?moveLead(state.editing,st,ch):saveLead(state.editing,ch).then(function(){return true});
+  p.then(function(ok){if(ok)$('dlg').close()});
+};
+$('dDelete').onclick=function(){
+  call('deleteLead',state.editing).then(function(){$('dlg').close();toast('Lead eliminado (la reunión sigue en tu calendario)');loadLeads()});
+};
+$('q2').oninput=renderBoard;$('onlyPend').onchange=renderBoard;$('leadMonth').onchange=renderBoard;
+$('btnSync').onclick=function(){$('btnSync').disabled=true;call('syncLeadsWithCalendar').then(function(r){toast(r.actualizados+' lead(s) actualizados desde Calendar');return loadLeads()}).finally(function(){$('btnSync').disabled=false})};
+
+/* ---------- tablero ---------- */
+function loadDashboard(){
+  $('monthLbl').textContent=new Date(state.y,state.m-1,1).toLocaleDateString('es',{month:'long',year:'numeric'});
+  state.editGoal=null;
+  loadHistory();loadGoalBars();
+  return call('getDashboard',state.y,state.m).then(renderDashboard);
+}
+function kpi(lbl,val,sub,color){return '<div class="kpi" style="border-top:3px solid '+color+'"><div class="lbl">'+lbl+'</div><div class="val">'+val+'</div><div class="small">'+sub+'</div></div>'}
+function renderDashboard(d){
+  state.lastDash=d;
+  $('kpis').innerHTML=
+    kpi('Compromisos del mes',MONEY.format(d.mes.compromiso.valor),d.mes.compromiso.cantidad+' lead(s)','var(--compromiso)')+
+    kpi('Ganados del mes',MONEY.format(d.mes.ganado.valor),d.mes.ganado.cantidad+' lead(s) cerrados este mes'+
+      '<div class="split"><div><span>De leads del mes</span><b>'+MONEY.format(d.ganadoDesglose.delMes.valor)+'</b><span>'+d.ganadoDesglose.delMes.cantidad+' lead(s)</span></div>'+
+      '<div><span>De meses anteriores</span><b>'+MONEY.format(d.ganadoDesglose.anteriores.valor)+'</b><span>'+d.ganadoDesglose.anteriores.cantidad+' lead(s)</span></div></div>','var(--ganado)')+
+    kpi('Proyección del mes',MONEY.format(d.proyeccion.valor),'Ganados + compromisos · '+d.proyeccion.cantidad+' lead(s)','var(--accent2)')+
+    kpi('Ejecución de meta',d.ejecucionMeta==null?'—':Math.round(d.ejecucionMeta*100)+'%',d.metas.metaMes?'Vendido (ganado) / meta del mes de '+MONEY.format(d.metas.metaMes):'Define tu meta del mes para verlo','var(--ganado)')+
+    kpi('Tasa de cierre',d.tasaCierre==null?'—':Math.round(d.tasaCierre*100)+'%','Ganados / (ganados + perdidos) del mes','var(--negociacion)');
+  bars('bars',d.leadsMes);bars('pipe',d.pipeline);
+  renderGoals(d);
+  $('chart').innerHTML=lineChart(d.ganadosDia,d.compromisosDia);
+}
+function pct(x){return x==null?'—':Math.round(x*100)+'%'}
+function goalCard(key,nombre,a,d){
+  var editing=state.editGoal===key,meta=a.meta;
+  var h='<div class="gcard'+(meta?'':' empty')+'"><div class="ghead"><span class="lbl">'+nombre+'</span>'+
+    (editing?'':'<button class="btn small gedit" data-k="'+key+'" type="button">✏️ Editar</button>')+'</div>';
+  if(editing){
+    return h+'<div class="gform"><input id="gInput" type="number" min="0" step="any" inputmode="numeric" value="'+(meta||'')+'" placeholder="Valor de la meta">'+
+      '<div class="row"><button class="btn" type="button" id="gCancel">Cancelar</button><button class="btn primary violet" type="button" id="gOk">Guardar</button></div>'+
+      '<div class="small">Se guarda para '+$('monthLbl').textContent+'.</div></div></div>';
+  }
+  if(!meta)return h+'<div class="gval">—</div><div class="small">Sin meta para este mes. Pulsa Editar para definirla.</div></div>';
+  var won=Math.min(100,d.mes.ganado.valor/meta*100),com=Math.min(100-won,d.mes.compromiso.valor/meta*100);
+  return h+'<div class="gval">'+MONEY.format(meta)+'</div>'+
+    '<div class="gpcts"><span>Ejecutado <b style="color:var(--ganado)">'+pct(a.ejecucion)+'</b></span><span>Proyectado <b style="color:var(--accent2-text)">'+pct(a.proyectado)+'</b></span></div>'+
+    '<div class="goal"><div class="track" title="Verde: ganado · Rayado: compromisos"><div class="won" style="width:'+won+'%"></div><div class="com" style="width:'+com+'%"></div></div></div>'+
+    '<div class="gnums small"><span>Ganado<b>'+MONEY.format(d.mes.ganado.valor)+'</b></span>'+
+    '<span>Faltante<b style="color:'+(a.faltante?'var(--perdido)':'var(--ganado)')+'">'+(a.faltante?MONEY.format(a.faltante):'¡Cumplida!')+'</b></span>'+
+    '<span>Faltante con compromisos<b>'+(a.faltanteProyectado?MONEY.format(a.faltanteProyectado):'Cubierto')+'</b></span></div></div>';
+}
+function renderGoals(d){
+  $('goalNote').textContent=d.metas.heredada?'(tomadas de '+monthName(d.metas.de)+'; edítalas para fijarlas en este mes)':'';
+  $('goals').innerHTML=goalCard('metaMes','Meta del mes',d.avance.mes,d)+goalCard('metaPersonal','Meta personal',d.avance.personal,d);
+  document.querySelectorAll('.gedit').forEach(function(b){b.onclick=function(){state.editGoal=b.dataset.k;renderGoals(d);var i=$('gInput');if(i){i.focus();i.select()}}});
+  if($('gCancel'))$('gCancel').onclick=function(){state.editGoal=null;renderGoals(d)};
+  if($('gOk')){
+    var save=function(){
+      var v=Number($('gInput').value);if(!isFinite(v)||v<0){toast('Escribe un valor válido');return}
+      var g={metaMes:d.metas.metaMes||0,metaPersonal:d.metas.metaPersonal||0};g[state.editGoal]=v;
+      $('gOk').disabled=true;
+      call('saveGoals',state.y,state.m,g).then(function(){state.editGoal=null;toast('Meta guardada');return loadDashboard()}).catch(function(){$('gOk').disabled=false});
+    };
+    $('gOk').onclick=save;
+    $('gInput').onkeydown=function(e){if(e.key==='Enter')save();if(e.key==='Escape')$('gCancel').click()};
+  }
+}
+function monthName(key){var p=String(key).split('-');var t=new Date(+p[0],+p[1]-1,1).toLocaleDateString('es',{month:'long',year:'numeric'});return t.charAt(0).toUpperCase()+t.slice(1)}
+/* ---------- gráfico de cumplimiento por mes ---------- */
+var MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+var COMPACT=new Intl.NumberFormat('es-CO',{style:'currency',currency:'COP',notation:'compact',maximumFractionDigits:1});
+function key(y,m){return y+'-'+('0'+m).slice(-2)}
+function fillPeriodSub(){
+  var t=$('perType').value,now=new Date(),sub=$('perSub'),yr=$('perYear');
+  yr.classList.toggle('hidden',t==='last3');sub.classList.toggle('hidden',t==='last3'||t==='year');
+  if(!yr.options.length){var y0=now.getFullYear();for(var y=y0;y>=y0-4;y--)yr.innerHTML+='<option>'+y+'</option>'}
+  var m=now.getMonth()+1,opts='';
+  if(t==='quarter'){for(var q=1;q<=4;q++)opts+='<option value="'+q+'"'+(q===Math.ceil(m/3)?' selected':'')+'>Trimestre '+q+' ('+MONTHS[q*3-3].slice(0,3).toLowerCase()+'–'+MONTHS[q*3-1].slice(0,3).toLowerCase()+')</option>'}
+  if(t==='semester'){opts='<option value="1"'+(m<=6?' selected':'')+'>Semestre 1 (ene–jun)</option><option value="2"'+(m>6?' selected':'')+'>Semestre 2 (jul–dic)</option>'}
+  if(t==='month'){MONTHS.forEach(function(n,i){opts+='<option value="'+(i+1)+'"'+(i+1===m?' selected':'')+'>'+n+'</option>'})}
+  sub.innerHTML=opts;
+}
+function periodRange(){
+  var t=$('perType').value,now=new Date(),y=+$('perYear').value||now.getFullYear(),v=+$('perSub').value;
+  if(t==='last3'){var a=new Date(now.getFullYear(),now.getMonth()-2,1);return [key(a.getFullYear(),a.getMonth()+1),key(now.getFullYear(),now.getMonth()+1)]}
+  if(t==='quarter')return [key(y,v*3-2),key(y,v*3)];
+  if(t==='semester')return [key(y,v*6-5),key(y,v*6)];
+  if(t==='year')return [key(y,1),key(y,12)];
+  return [key(y,v),key(y,v)];
+}
+function loadGoalBars(){
+  var r=periodRange();
+  $('goalBars').innerHTML='<div class="empty small">Cargando…</div>';
+  return call('getGoalRange',r[0],r[1]).then(function(rows){state.goalRows=rows;renderGoalBars()});
+}
+function renderGoalBars(){
+  var rows=state.goalRows||[];if(!rows.length){$('goalBars').innerHTML='';return}
+  var tm=0,tg=0;rows.forEach(function(r){if(!r.futuro){tm+=r.metaMes;tg+=r.ganado}});
+  $('perSum').innerHTML='Periodo: meta <b>'+MONEY.format(tm)+'</b> · ganado <b>'+MONEY.format(tg)+'</b>'+(tm?' · cumplimiento <b style="color:'+(tg>=tm?'var(--ganado)':'var(--accent2-text)')+'">'+Math.round(tg/tm*100)+'%</b>':'');
+  var W=Math.max(320,$('goalBars').clientWidth||900),H=280,PL=58,PR=10,PT=34,PB=42,n=rows.length;
+  var max=Math.max.apply(null,rows.map(function(r){return Math.max(r.metaMes,r.ganado,r.metaPersonal)}))||1;
+  max*=1.08;
+  var gw=(W-PL-PR)/n,bw=Math.min(76,gw*0.56),iw=bw*0.62,y=function(v){return PT+(H-PT-PB)*(1-v/max)},base=y(0);
+  var multiYear=rows[0].mes.slice(0,4)!==rows[n-1].mes.slice(0,4);
+  var svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Cumplimiento por mes">';
+  for(var i=0;i<=4;i++){var v=max/4*i,yy=y(v);
+    svg+='<line x1="'+PL+'" x2="'+(W-PR)+'" y1="'+yy.toFixed(1)+'" y2="'+yy.toFixed(1)+'" style="stroke:var(--line)" stroke-width="1"/>'+
+      '<text x="'+(PL-8)+'" y="'+(yy+4).toFixed(1)+'" font-size="11" text-anchor="end" style="fill:var(--muted)">'+(i?COMPACT.format(v):'0')+'</text>'}
+  rows.forEach(function(r,i){
+    // Barra combinada: la meta es el fondo y lo ganado el avance superpuesto
+    var cx=PL+gw*i+gw/2,xm=cx-bw/2,xg=cx-iw/2;
+    var c=r.cumplimientoMes,col=c==null?'var(--muted)':c>=1?'var(--ganado)':(r.actual||r.futuro)?'var(--accent2-text)':'var(--perdido)';
+    var tip=monthName(r.mes)+' · Meta '+MONEY.format(r.metaMes)+' · Ganado '+MONEY.format(r.ganado)+(c==null?'':' · '+Math.round(c*100)+'%');
+    svg+='<g><title>'+esc(tip)+'</title>';
+    if(r.metaMes)svg+='<rect x="'+xm.toFixed(1)+'" y="'+y(r.metaMes).toFixed(1)+'" width="'+bw.toFixed(1)+'" height="'+(base-y(r.metaMes)).toFixed(1)+'" rx="4" style="fill:var(--accent2);fill-opacity:.22;stroke:var(--accent2)" stroke-width="1.5" stroke-dasharray="'+(r.futuro?'4 3':'0')+'"/>';
+    if(r.ganado)svg+='<rect x="'+xg.toFixed(1)+'" y="'+y(r.ganado).toFixed(1)+'" width="'+iw.toFixed(1)+'" height="'+(base-y(r.ganado)).toFixed(1)+'" rx="3" style="fill:var(--ganado)"/>';
+    if(r.metaMes&&r.ganado&&r.ganado>=r.metaMes)svg+='<line x1="'+xm.toFixed(1)+'" x2="'+(xm+bw).toFixed(1)+'" y1="'+y(r.metaMes).toFixed(1)+'" y2="'+y(r.metaMes).toFixed(1)+'" style="stroke:var(--accent2)" stroke-width="2"/>';
+    if(r.metaPersonal)svg+='<line x1="'+(xm-6).toFixed(1)+'" x2="'+(xm+bw+6).toFixed(1)+'" y1="'+y(r.metaPersonal).toFixed(1)+'" y2="'+y(r.metaPersonal).toFixed(1)+'" style="stroke:var(--accent)" stroke-width="2" stroke-dasharray="4 3"/>';
+    var top=Math.min(y(r.metaMes||0),y(r.ganado||0),r.metaPersonal?y(r.metaPersonal):base);
+    svg+='<text x="'+cx.toFixed(1)+'" y="'+(top-8).toFixed(1)+'" font-size="13" font-weight="700" text-anchor="middle" style="fill:'+col+'">'+(c==null?'—':Math.round(c*100)+'%')+'</text>';
+    var p=r.mes.split('-'),lbl=MONTHS[+p[1]-1].slice(0,3)+(multiYear||n===1?' '+p[0].slice(2):'');
+    svg+='<text x="'+cx.toFixed(1)+'" y="'+(H-PB+18)+'" font-size="12" text-anchor="middle" style="fill:'+(r.actual?'var(--accent)':'var(--muted)')+'"'+(r.actual?' font-weight="700"':'')+'>'+lbl+'</text></g>';
+  });
+  svg+='</svg>';
+  var legend='<div class="gleg small"><span><i style="background:var(--accent2);opacity:.5;border:1.5px solid var(--accent2)"></i>Meta del mes</span><span><i style="background:var(--ganado)"></i>Ganado (avance dentro de la meta)</span><span><i class="dash"></i>Meta personal</span><span>% = ganado ÷ meta del mes</span></div>';
+  $('goalBars').innerHTML=svg+legend;
+}
+$('perType').onchange=function(){fillPeriodSub();loadGoalBars()};
+$('perYear').onchange=$('perSub').onchange=loadGoalBars;
+fillPeriodSub();
+
+function loadHistory(){return call('getGoalHistory',12).then(renderHistory)}
+function renderHistory(rows){
+  if(!rows||!rows.length){$('history').innerHTML='<div class="empty small">Aún no hay meses con metas o ventas.</div>';return}
+  var cell=function(c,meta,actual){
+    if(c==null)return '<td class="n small">—</td>';
+    var p=Math.round(c*100),ok=c>=1,col=ok?'var(--ganado)':(actual?'var(--accent2-text)':'var(--perdido)');
+    return '<td class="n"><div class="hbar"><div style="width:'+Math.min(100,p)+'%;background:'+col+'"></div></div><b style="color:'+col+'">'+p+'%</b></td>';
+  };
+  var h='<table class="hist"><thead><tr><th>Mes</th><th class="n">Meta del mes</th><th class="n">Meta personal</th><th class="n">Ganado</th><th class="n">Cumplimiento meta</th><th class="n">Cumplimiento personal</th><th>Estado</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var est=r.cumplimientoMes==null?'<span class="small">Sin meta</span>':r.cumplimientoMes>=1?'<span class="tag" style="background:var(--ganado)">✓ Cumplida</span>':
+      r.actual?'<span class="tag" style="background:var(--accent2);color:#fff">En curso</span>':'<span class="tag" style="background:var(--perdido)">No cumplida</span>';
+    h+='<tr'+(r.actual?' class="cur"':'')+'><td data-label="Mes"><b>'+monthName(r.mes)+'</b>'+(r.heredada?'<div class="small">meta heredada</div>':'')+'</td>'+
+      '<td class="n" data-label="Meta del mes">'+(r.metaMes?MONEY.format(r.metaMes):'—')+'</td>'+
+      '<td class="n" data-label="Meta personal">'+(r.metaPersonal?MONEY.format(r.metaPersonal):'—')+'</td>'+
+      '<td class="n" data-label="Ganado"><span><b>'+MONEY.format(r.ganado)+'</b><span class="small"> · '+r.cantidadGanados+' lead(s)</span></span></td>'+
+      cell(r.cumplimientoMes,r.metaMes,r.actual).replace('<td class="n">','<td class="n" data-label="Cumpl. meta">')+
+      cell(r.cumplimientoPersonal,r.metaPersonal,r.actual).replace('<td class="n">','<td class="n" data-label="Cumpl. personal">')+
+      '<td data-label="Estado">'+est+'</td></tr>';
+  });
+  $('history').innerHTML=h+'</tbody></table>';
+}
+function bars(id,obj){
+  var total=state.stages.reduce(function(a,s){return a+obj[s].cantidad},0);
+  var totalVal=state.stages.reduce(function(a,s){return a+obj[s].valor},0);
+  var R=70,C=2*Math.PI*R,off=0,gap=total>1?2:0;
+  var segs=state.stages.map(function(s){
+    var n=obj[s].cantidad;if(!n)return '';
+    var len=n/total*C,seg='<circle class="seg" cx="95" cy="95" r="'+R+'" fill="none" style="stroke:var(--'+s+')" stroke-width="26"'+
+      ' stroke-dasharray="'+Math.max(len-gap,0.01).toFixed(2)+' '+(C-Math.max(len-gap,0.01)).toFixed(2)+'" stroke-dashoffset="'+(-off).toFixed(2)+'"'+
+      ' transform="rotate(-90 95 95)"><title>'+STAGE_LABEL[s]+': '+n+' ('+Math.round(n/total*100)+'%) · '+MONEY.format(obj[s].valor)+'</title></circle>';
+    off+=len;return seg;
+  }).join('');
+  var svg='<svg viewBox="0 0 190 190" role="img" aria-label="Leads por etapa">'+
+    '<circle cx="95" cy="95" r="'+R+'" fill="none" style="stroke:var(--card2)" stroke-width="26"/>'+segs+
+    '<text x="95" y="92" text-anchor="middle" font-size="30" font-weight="700" style="fill:var(--ink)">'+total+'</text>'+
+    '<text x="95" y="114" text-anchor="middle" font-size="12" style="fill:var(--muted)">'+(total===1?'lead':'leads')+'</text></svg>';
+  var legend='<table class="legend">'+state.stages.map(function(s){
+    var n=obj[s].cantidad;
+    return '<tr><td><span class="sw" style="background:var(--'+s+')"></span>'+STAGE_LABEL[s]+'</td>'+
+      '<td class="n"><b>'+n+'</b></td><td class="n">'+(total?Math.round(n/total*100):0)+'%</td>'+
+      '<td class="n small">'+MONEY.format(obj[s].valor)+'</td></tr>';
+  }).join('')+'<tr><td><b>Total</b></td><td class="n"><b>'+total+'</b></td><td class="n">100%</td><td class="n small">'+MONEY.format(totalVal)+'</td></tr></table>';
+  $(id).innerHTML=total?'<div class="donut">'+svg+legend+'</div>':'<div class="empty">Sin leads en este periodo.</div>';
+}
+function lineChart(g,c){
+  var W=Math.max(320,($('chart').clientWidth||900)),H=200,P=30,n=g.length,acc=function(a){var s=0;return a.map(function(v){return s+=v})};
+  var G=acc(g),C=acc(c).map(function(v,i){return v+G[i]}),max=Math.max(C[n-1]||0,1);
+  var x=function(i){return P+i*(W-2*P)/(n-1)},y=function(v){return H-P-v/max*(H-2*P)};
+  var path=function(a){return a.map(function(v,i){return (i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)}).join(' ')};
+  return '<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Acumulado del mes">'+
+    '<line x1="'+P+'" x2="'+(W-P)+'" y1="'+(H-P)+'" y2="'+(H-P)+'" style="stroke:var(--line)"/>'+
+    '<path d="'+path(C)+'" fill="none" style="stroke:var(--accent2)" stroke-width="2" stroke-dasharray="5 4"/>'+
+    '<path d="'+path(G)+'" fill="none" style="stroke:var(--ganado)" stroke-width="2.5"/>'+
+    '<text x="'+P+'" y="'+(H-8)+'" font-size="11" style="fill:var(--muted)">día 1</text><text x="'+(W-P)+'" y="'+(H-8)+'" font-size="11" style="fill:var(--muted)" text-anchor="end">día '+n+'</text>'+
+    '<text x="'+(W-P)+'" y="'+(y(C[n-1])-8)+'" font-size="12" style="fill:var(--accent2-text)" text-anchor="end">Proyección '+MONEY.format(C[n-1])+'</text>'+
+    '<text x="'+(W-P)+'" y="'+(y(G[n-1])+16)+'" font-size="12" style="fill:var(--ganado)" text-anchor="end">Ganado '+MONEY.format(G[n-1])+'</text></svg>';
+}
+window.addEventListener('resize',function(){if(state.lastDash&&!$('tab-tablero').classList.contains('hidden')){$('chart').innerHTML=lineChart(state.lastDash.ganadosDia,state.lastDash.compromisosDia);renderGoalBars()}});
+$('prevM').onclick=function(){if(--state.m<1){state.m=12;state.y--}loadDashboard()};
+$('nextM').onclick=function(){if(++state.m>12){state.m=1;state.y++}loadDashboard()};
+
+/* ---------- tema ---------- */
+function paintThemeBtn(){var dark=document.documentElement.getAttribute('data-theme')==='dark';$('themeBtn').innerHTML=dark?'☀️<span class="tl"> Claro</span>':'🌙<span class="tl"> Oscuro</span>'}
+$('themeBtn').onclick=function(){
+  var t=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  try{localStorage.setItem('leadsTheme',t)}catch(e){}
+  paintThemeBtn();
+};
+paintThemeBtn();
+
+/* ---------- inicio ---------- */
+call('getSessionInfo').then(function(s){
+  state.stages=s.stages;
+  $('user').textContent='Sesión: '+s.email;
+  $('sheetLink').href=s.sheetUrl;
+  loadMeetings();
+});
+</script>
+<script>
+document.getElementById('demoReset').addEventListener('click',function(){
+  if(confirm('¿Volver a los datos de ejemplo? Se borrarán los cambios que hiciste.'))window.leadsDemoReset();});
+document.getElementById('sheetLink').addEventListener('click',function(e){
+  e.preventDefault();toast('En la versión real, aquí se abre tu hoja de Google con los leads.');});
+</script>
+</body>
+</html>
